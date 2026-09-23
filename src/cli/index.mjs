@@ -20,3 +20,35 @@ Commands:
  * @param {string[]} argv
  * @returns {{command: string, configPath?: string}}
  */
+export function parseArgs(argv) {
+  let command = 'help';
+  let configPath;
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const token = argv[i];
+    if (token === '--config') {
+      const value = argv[i + 1];
+      if (!value || value.startsWith('--')) {
+        throw new Error('--config requires a file path');
+      }
+      configPath = value;
+      i += 1;
+    } else if (token.startsWith('--config=')) {
+      const value = token.slice('--config='.length);
+      if (value === '') {
+        throw new Error('--config requires a file path');
+      }
+      configPath = value;
+    } else if (token === '--help' || token === '-h') {
+      command = 'help';
+    } else if (token.startsWith('-')) {
+      throw new Error(`Unknown option: ${token}`);
+    } else if (command === 'help') {
+      command = token;
+    } else {
+      throw new Error(`Unexpected argument: ${token}`);
+    }
+  }
+
+  return configPath === undefined ? { command } : { command, configPath };
+}
