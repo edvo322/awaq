@@ -43,3 +43,28 @@ export async function listContentFiles(config) {
  * @param {object} config
  * @returns {Promise<{name: string, path: string, bytes: number, sha256: string}>}
  */
+export async function inspectArchive(config) {
+  const expectedPath = path.join(config.contentDir, config.archiveFileName);
+  let info;
+  try {
+    info = await stat(expectedPath);
+  } catch (error) {
+    throw new Error(`Archived document not found at ${expectedPath}: ${error.message}`, { cause: error });
+  }
+  if (!info.isFile()) {
+    throw new Error(`Archived path is not a regular file: ${expectedPath}`);
+  }
+  if (info.size === 0) {
+    throw new Error(`Archived document is empty: ${expectedPath}`);
+  }
+  if (info.size > config.maxContentBytes) {
+    throw new Error(`Archived document exceeds maxContentBytes (${config.maxContentBytes}): ${info.size}`);
+  }
+  const buffer = await readFile(expectedPath);
+  return {
+    name: config.archiveFileName,
+    path: expectedPath,
+    bytes: buffer.length,
+    sha256: sha256(buffer),
+  };
+}
