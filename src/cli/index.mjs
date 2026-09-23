@@ -52,3 +52,10 @@ export function parseArgs(argv) {
 
   return configPath === undefined ? { command } : { command, configPath };
 }
+
+/**
+ * Run the CLI and return a process exit code.
+ * @param {string[]} argv
+ * @param {{stdout?: (text: string) => void, stderr?: (text: string) => void}} [io]
+ * @returns {Promise<number>}
+ */
