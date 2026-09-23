@@ -37,3 +37,9 @@ export async function listContentFiles(config) {
   }
   return results;
 }
+
+/**
+ * Validate the archived baseline document exists and is within size limits.
+ * @param {object} config
+ * @returns {Promise<{name: string, path: string, bytes: number, sha256: string}>}
+ */
