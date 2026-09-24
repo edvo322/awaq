@@ -16,3 +16,19 @@ function capture() {
     },
   };
 }
+
+test('parseArgs handles default, flags and invalid input', () => {
+  assert.deepEqual(parseArgs([]), { command: 'help' });
+  assert.deepEqual(parseArgs(['inventory', '--config=custom.json']), {
+    command: 'inventory',
+    configPath: 'custom.json',
+  });
+  assert.deepEqual(parseArgs(['--config', 'a.json', 'verify']), {
+    command: 'verify',
+    configPath: 'a.json',
+  });
+  assert.throws(() => parseArgs(['--config']), /requires a file path/);
+  assert.throws(() => parseArgs(['--config=']), /requires a file path/);
+  assert.throws(() => parseArgs(['--unknown']), /Unknown option/);
+  assert.throws(() => parseArgs(['verify', 'extra']), /Unexpected argument/);
+});
