@@ -59,3 +59,42 @@ export function parseArgs(argv) {
  * @param {{stdout?: (text: string) => void, stderr?: (text: string) => void}} [io]
  * @returns {Promise<number>}
  */
+export async function run(argv, io = {}) {
+  const stdout = io.stdout ?? ((text) => process.stdout.write(`${text}\n`));
+  const stderr = io.stderr ?? ((text) => process.stderr.write(`${text}\n`));
+
+  try {
+    const { command, configPath } = parseArgs(argv);
+    if (command === 'help') {
+      stdout(USAGE.trimEnd());
+      return 0;
+    }
+    if (!['inventory', 'verify', 'root'].includes(command)) {
+      stderr(`Unknown command: ${command}\n\n${USAGE.trimEnd()}`);
+      return 1;
+    }
+
+    const config = await loadConfig(configPath);
+    if (command === 'root') {
+      stdout(config.projectRoot);
+      return 0;
+    }
+    if (command === 'inventory') {
+      const files = await listContentFiles(config);
+      for (const file of files) {
+        stdout(`${file.name}\t${file.bytes} bytes\tsha256:${file.sha256}`);
+      }
+      if (files.length === 0) {
+        stderr('No markdown documents found in content directory.');
+      }
+      return files.length === 0 ? 1 : 0;
+    }
+
+    const archive = await inspectArchive(config);
+    stdout(`OK ${archive.name} (${archive.bytes} bytes, sha256:${archive.sha256})`);
+    return 0;
+  } catch (error) {
+    stderr(`Error: ${error.message}`);
+    return 1;
+  }
+}
