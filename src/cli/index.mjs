@@ -98,3 +98,8 @@ export async function run(argv, io = {}) {
     return 1;
   }
 }
+
+const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (invokedDirectly) {
+  process.exitCode = await run(process.argv.slice(2));
+}
