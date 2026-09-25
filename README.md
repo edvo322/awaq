@@ -32,3 +32,12 @@
 # 显示帮助
 node src/cli/index.mjs help
 
+# 列出 docs/content/ 下的 Markdown 文档（文件名、字节数、SHA-256）
+node src/cli/index.mjs inventory
+
+# 校验归档基线文档存在、非空且未超过大小上限
+node src/cli/index.mjs verify
+
+# 打印解析后的项目根目录
+node src/cli/index.mjs root
+
