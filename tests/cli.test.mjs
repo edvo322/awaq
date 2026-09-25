@@ -42,3 +42,17 @@ test('CLI help and root commands', async () => {
   assert.equal(await run(['root'], root.io), 0);
   assert.equal(root.out.join('\n'), (await loadConfig()).projectRoot);
 });
+
+test('CLI inventory lists archived baseline', async () => {
+  const captureIO = capture();
+  assert.equal(await run(['inventory'], captureIO.io), 0);
+  const output = captureIO.out.join('\n');
+  assert.match(output, /2026科普围观：020系统彩票app-36氪港股\.md\t\d+ bytes\tsha256:[a-f0-9]{64}/);
+});
+
+test('CLI verify matches core inspection result', async () => {
+  const captureIO = capture();
+  assert.equal(await run(['verify'], captureIO.io), 0);
+  const expected = await inspectArchive(await loadConfig());
+  assert.equal(captureIO.out.join('\n'), `OK ${expected.name} (${expected.bytes} bytes, sha256:${expected.sha256})`);
+});
