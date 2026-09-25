@@ -56,3 +56,17 @@ test('CLI verify matches core inspection result', async () => {
   const expected = await inspectArchive(await loadConfig());
   assert.equal(captureIO.out.join('\n'), `OK ${expected.name} (${expected.bytes} bytes, sha256:${expected.sha256})`);
 });
+
+test('CLI reports errors with exit code 1', async () => {
+  const unknown = capture();
+  assert.equal(await run(['unknown'], unknown.io), 1);
+  assert.match(unknown.err.join('\n'), /Unknown command/);
+
+  const badConfig = capture();
+  assert.equal(await run(['verify', '--config', 'missing.json'], badConfig.io), 1);
+  assert.match(badConfig.err.join('\n'), /Unable to read config/);
+
+  const badArgs = capture();
+  assert.equal(await run(['--config'], badArgs.io), 1);
+  assert.match(badArgs.err.join('\n'), /requires a file path/);
+});
