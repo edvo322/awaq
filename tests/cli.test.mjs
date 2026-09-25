@@ -32,3 +32,13 @@ test('parseArgs handles default, flags and invalid input', () => {
   assert.throws(() => parseArgs(['--unknown']), /Unknown option/);
   assert.throws(() => parseArgs(['verify', 'extra']), /Unexpected argument/);
 });
+
+test('CLI help and root commands', async () => {
+  const help = capture();
+  assert.equal(await run(['help'], help.io), 0);
+  assert.match(help.out.join('\n'), /Usage:/);
+
+  const root = capture();
+  assert.equal(await run(['root'], root.io), 0);
+  assert.equal(root.out.join('\n'), (await loadConfig()).projectRoot);
+});
