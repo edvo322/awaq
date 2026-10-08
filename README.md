@@ -41,3 +41,15 @@ node src/cli/index.mjs verify
 # 打印解析后的项目根目录
 node src/cli/index.mjs root
 
+# 使用自定义配置文件
+node src/cli/index.mjs verify --config config/defaults.json
+```
+
+失败时命令向 stderr 输出 `Error: ...` 并以退出码 `1` 结束。
+
+## 运行测试
+
+```bash
+node --test tests/*.test.mjs
+```
+
