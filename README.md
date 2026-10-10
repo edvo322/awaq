@@ -53,3 +53,21 @@ node src/cli/index.mjs verify --config config/defaults.json
 node --test tests/*.test.mjs
 ```
 
+## 配置说明
+
+`config/defaults.json` 字段：
+
+| 字段 | 说明 |
+| --- | --- |
+| `projectName` | 项目名称 |
+| `version` | 基线版本 |
+| `contentDir` | 内容目录（相对项目根目录解析） |
+| `archiveFileName` | 归档基线文件名 |
+| `markdownExtension` | 纳入清单的 Markdown 扩展名 |
+| `maxContentBytes` | `verify` 允许的最大文件字节数 |
+
+`--config` 支持绝对路径或相对当前工作目录的路径；所有必需字段类型错误或 JSON 语法错误都会明确抛出。
+
+## 变更记录
+
+详见 [CHANGELOG.md](CHANGELOG.md)。
