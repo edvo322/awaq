@@ -5,6 +5,14 @@
   "archiveFileName": "2026科普围观：020系统彩票app-36氪港股.md",
   "markdownExtension": ".md",
   "maxContentBytes": 10485760,
+  "pipeline": {
+    "defaultFormat": "text",
+    "maxTitleLength": 120,
+    "maxBodyChars": 200000,
+    "stripHtml": true,
+    "normalizeFullWidth": true,
+    "collapseBlankLines": true
+  },
   "cli": {
     "defaultCommand": "help"
   }
