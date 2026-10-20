@@ -150,8 +150,8 @@ export async function loadConfig(configPath = defaultConfigPath) {
 
   const validated = validateConfig(parsed, configPath);
   return {
-    ...parsed,
-    contentDir: path.resolve(projectRoot, parsed.contentDir),
+    ...validated,
+    contentDir: path.resolve(projectRoot, validated.contentDir),
     configPath,
     projectRoot,
   };
