@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { readFile as readFileAsync } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { ContentError, ERROR_CODES } from './errors.mjs';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const defaultConfigPath = path.join(projectRoot, 'config', 'defaults.json');
