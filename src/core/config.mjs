@@ -136,7 +136,7 @@ export async function loadConfig(configPath = defaultConfigPath) {
 
   let raw;
   try {
-    raw = await readFile(configPath, 'utf8');
+    raw = await readFileAsync(configPath, 'utf8');
   } catch (error) {
     throw new Error(`Unable to read config at ${configPath}: ${error.message}`, { cause: error });
   }
