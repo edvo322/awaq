@@ -157,4 +157,4 @@ export async function loadConfig(configPath = defaultConfigPath) {
   };
 }
 
-export { projectRoot, defaultConfigPath };
+export { projectRoot, defaultConfigPath, defaults as defaultConfig };
