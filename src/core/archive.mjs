@@ -1,9 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { loadSource, listSources, sha256 } from './loader/index.mjs';
 
-export function sha256(bufferOrString) {
-  return createHash('sha256').update(bufferOrString).digest('hex');
-}
+export { sha256 };
 
 /**
  * List markdown documents in the configured content directory.
