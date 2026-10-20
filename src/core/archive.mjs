@@ -9,18 +9,7 @@ export { sha256 };
  * @returns {Promise<Array<{name: string, path: string, bytes: number, sha256: string}>>}
  */
 export async function listContentFiles(config) {
-  const { contentDir, markdownExtension } = config;
-  let entries;
-  try {
-    entries = await readdir(contentDir, { withFileTypes: true });
-  } catch (error) {
-    throw new Error(`Unable to read content directory ${contentDir}: ${error.message}`, { cause: error });
-  }
-
-  const files = entries
-    .filter((entry) => entry.isFile() && entry.name.endsWith(markdownExtension))
-    .sort((a, b) => a.name.localeCompare(b.name, 'zh-Hans-CN'));
-
+  const refs = await listSources(config);
   const results = [];
   for (const entry of files) {
     const fullPath = path.join(contentDir, entry.name);
