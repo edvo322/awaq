@@ -148,32 +148,7 @@ export async function loadConfig(configPath = defaultConfigPath) {
     throw new Error(`Invalid JSON in config at ${configPath}: ${error.message}`, { cause: error });
   }
 
-  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new TypeError(`Config at ${configPath} must be a JSON object`);
-  }
-
-  for (const key of ['projectName', 'contentDir', 'archiveFileName', 'markdownExtension', 'maxContentBytes']) {
-    if (!(key in parsed)) {
-      throw new Error(`Missing required config key: ${key}`);
-    }
-  }
-
-  if (typeof parsed.projectName !== 'string' || parsed.projectName.trim() === '') {
-    throw new TypeError('config.projectName must be a non-empty string');
-  }
-  if (typeof parsed.contentDir !== 'string' || parsed.contentDir.trim() === '') {
-    throw new TypeError('config.contentDir must be a non-empty string');
-  }
-  if (typeof parsed.archiveFileName !== 'string' || parsed.archiveFileName.trim() === '') {
-    throw new TypeError('config.archiveFileName must be a non-empty string');
-  }
-  if (typeof parsed.markdownExtension !== 'string' || !parsed.markdownExtension.startsWith('.')) {
-    throw new TypeError('config.markdownExtension must start with "."');
-  }
-  if (!Number.isSafeInteger(parsed.maxContentBytes) || parsed.maxContentBytes <= 0) {
-    throw new TypeError('config.maxContentBytes must be a positive safe integer');
-  }
-
+  const validated = validateConfig(parsed, configPath);
   return {
     ...parsed,
     contentDir: path.resolve(projectRoot, parsed.contentDir),
