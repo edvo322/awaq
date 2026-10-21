@@ -11,9 +11,8 @@ export { sha256 };
 export async function listContentFiles(config) {
   const refs = await listSources(config);
   const results = [];
-  for (const entry of files) {
-    const fullPath = path.join(contentDir, entry.name);
-    const buffer = await readFile(fullPath);
+  for (const ref of refs) {
+    const buffer = await readFile(ref.path);
     results.push({
       name: entry.name,
       path: fullPath,
