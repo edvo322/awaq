@@ -84,6 +84,20 @@ export async function run(argv, io = {}) {
       stdout(config.projectRoot);
       return 0;
     }
+    if (command === 'defaults') {
+      const effective = resolveConfig(config);
+      stdout(JSON.stringify({
+        projectName: effective.projectName,
+        version: effective.version,
+        contentDir: effective.contentDir,
+        archiveFileName: effective.archiveFileName,
+        markdownExtension: effective.markdownExtension,
+        maxContentBytes: effective.maxContentBytes,
+        pipeline: effective.pipeline,
+        cli: effective.cli,
+      }, null, 2));
+      return 0;
+    }
     if (command === 'inventory') {
       const files = await listContentFiles(config);
       for (const file of files) {
