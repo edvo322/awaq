@@ -14,6 +14,7 @@ Commands:
   inventory   List archived markdown documents with byte size and SHA-256
   verify      Verify the archived baseline document integrity and metadata
   root        Print the resolved project root
+  defaults    Print the effective default configuration as JSON
 `;
 
 /**
