@@ -23,7 +23,10 @@ Commands:
  * @returns {{command: string, configPath?: string}}
  */
 export function parseArgs(argv) {
-  let command = 'help';
+  if (!Array.isArray(argv)) {
+    throw new TypeError('argv must be an array');
+  }
+  let command = getDefaultConfig().cli.defaultCommand;
   let configPath;
 
   for (let i = 0; i < argv.length; i += 1) {
