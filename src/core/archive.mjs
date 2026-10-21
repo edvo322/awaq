@@ -14,8 +14,8 @@ export async function listContentFiles(config) {
   for (const ref of refs) {
     const buffer = await readFile(ref.path);
     results.push({
-      name: entry.name,
-      path: fullPath,
+      name: ref.name,
+      path: ref.path,
       bytes: buffer.length,
       sha256: sha256(buffer),
     });
