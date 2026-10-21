@@ -74,7 +74,7 @@ export async function run(argv, io = {}) {
       stdout(USAGE.trimEnd());
       return 0;
     }
-    if (!['inventory', 'verify', 'root'].includes(command)) {
+    if (!['inventory', 'verify', 'root', 'defaults'].includes(command)) {
       stderr(`Unknown command: ${command}\n\n${USAGE.trimEnd()}`);
       return 1;
     }
