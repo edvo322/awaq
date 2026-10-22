@@ -106,3 +106,9 @@ export async function loadSource(source, config = {}, options = {}) {
     encoding: 'utf-8',
   };
 }
+
+/**
+ * List Markdown source descriptors in the configured content directory.
+ * @param {object} config
+ * @returns {Promise<Array<{name: string, path: string}>>}
+ */
