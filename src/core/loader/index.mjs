@@ -112,3 +112,42 @@ export async function loadSource(source, config = {}, options = {}) {
  * @param {object} config
  * @returns {Promise<Array<{name: string, path: string}>>}
  */
+export async function listSources(config) {
+  const { contentDir, markdownExtension } = config ?? {};
+  if (typeof contentDir !== 'string' || contentDir.trim() === '') {
+    throw new ContentError(ERROR_CODES.INVALID_OPTION, 'config.contentDir must be a non-empty string');
+  }
+  if (typeof markdownExtension !== 'string' || markdownExtension === '') {
+    throw new ContentError(ERROR_CODES.INVALID_OPTION, 'config.markdownExtension must be a non-empty string');
+  }
+
+  let entries;
+  try {
+    entries = await readdir(contentDir, { withFileTypes: true });
+  } catch (error) {
+    throw new ContentError(
+      ERROR_CODES.SOURCE_NOT_FOUND,
+      `Unable to read content directory ${contentDir}: ${error.message}`,
+      { cause: error },
+    );
+  }
+
+  return entries
+    .filter((entry) => entry.isFile() && entry.name.endsWith(markdownExtension))
+    .sort((a, b) => a.name.localeCompare(b.name, 'zh-Hans-CN'))
+    .map((entry) => ({ name: entry.name, path: path.join(contentDir, entry.name) }));
+}
+
+/**
+ * Load every Markdown source in the configured content directory.
+ * @param {object} config
+ * @returns {Promise<Array<object>>}
+ */
+export async function loadSources(config) {
+  const refs = await listSources(config);
+  const results = [];
+  for (const ref of refs) {
+    results.push(await loadSource(ref, config));
+  }
+  return results;
+}
