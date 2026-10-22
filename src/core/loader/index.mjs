@@ -50,3 +50,59 @@ export function resolveSourcePath(source, config = {}) {
  * @param {{label?: string, allowEmpty?: boolean}} [options]
  * @returns {Promise<{name: string, path: string, bytes: number, sha256: string, text: string, encoding: string}>}
  */
+export async function loadSource(source, config = {}, options = {}) {
+  const label = options.label ?? 'Document';
+  const { name, path: filePath } = resolveSourcePath(source, config);
+
+  let info;
+  try {
+    info = await stat(filePath);
+  } catch (error) {
+    throw new ContentError(
+      ERROR_CODES.SOURCE_NOT_FOUND,
+      `${label} not found at ${filePath}: ${error.message}`,
+      { cause: error },
+    );
+  }
+  if (!info.isFile()) {
+    throw new ContentError(ERROR_CODES.SOURCE_NOT_FILE, `${label} path is not a regular file: ${filePath}`);
+  }
+  if (info.size === 0 && !options.allowEmpty) {
+    throw new ContentError(ERROR_CODES.SOURCE_EMPTY, `${label} is empty: ${filePath}`);
+  }
+  const maxBytes = config.maxContentBytes;
+  if (Number.isSafeInteger(maxBytes) && maxBytes > 0 && info.size > maxBytes) {
+    throw new ContentError(
+      ERROR_CODES.SOURCE_TOO_LARGE,
+      `${label} exceeds maxContentBytes (${maxBytes}): ${info.size}`,
+    );
+  }
+
+  let buffer;
+  try {
+    buffer = await readFile(filePath);
+  } catch (error) {
+    throw new ContentError(ERROR_CODES.SOURCE_NOT_FOUND, `Unable to read ${label.toLowerCase()} at ${filePath}: ${error.message}`, {
+      cause: error,
+    });
+  }
+  if (buffer.length === 0 && !options.allowEmpty) {
+    throw new ContentError(ERROR_CODES.SOURCE_EMPTY, `${label} is empty: ${filePath}`);
+  }
+
+  let text;
+  try {
+    text = utf8Decoder.decode(buffer);
+  } catch (error) {
+    throw new ContentError(ERROR_CODES.INVALID_DOCUMENT, `${label} is not valid UTF-8: ${filePath}`, { cause: error });
+  }
+
+  return {
+    name,
+    path: filePath,
+    bytes: buffer.length,
+    sha256: sha256(buffer),
+    text,
+    encoding: 'utf-8',
+  };
+}
