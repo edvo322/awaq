@@ -37,6 +37,7 @@ test('CLI help, root and defaults commands', async () => {
   const help = capture();
   assert.equal(await run(['help'], help.io), 0);
   assert.match(help.out.join('\n'), /Usage:/);
+  assert.match(help.out.join('\n'), /defaults/);
 
   const root = capture();
   assert.equal(await run(['root'], root.io), 0);
