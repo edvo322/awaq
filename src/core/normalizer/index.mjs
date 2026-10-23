@@ -1,0 +1,120 @@
+import { ContentError, ERROR_CODES } from '../errors.mjs';
+
+const FULL_WIDTH_START = 0xFF01;
+const FULL_WIDTH_END = 0xFF5E;
+const FULL_WIDTH_OFFSET = 0xFEE0;
+
+const NORMALIZATION_OPTIONS = {
+  stripHtml: true,
+  normalizeFullWidth: true,
+  collapseBlankLines: true,
+  maxBodyChars: 200000,
+};
+
+/**
+ * Convert full-width ASCII range characters (U+FF01–U+FF5E) to half-width.
+ * @param {string} text
+ * @returns {string}
+ */
+export function toHalfWidth(text) {
+  return text.replace(/[\uFF01-\uFF5E]/g, (char) => String.fromCharCode(char.charCodeAt(0) - FULL_WIDTH_OFFSET));
+}
+
+/**
+ * Remove HTML tags and decode the most common HTML entities.
+ * @param {string} text
+ * @returns {string}
+ */
+export function stripHtml(text) {
+  return text
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"');
+}
+
+/**
+ * Normalize line endings, blank lines, trailing whitespace and optionally body length.
+ * @param {string} text
+ * @param {Partial<typeof NORMALIZATION_OPTIONS>} [options]
+ * @returns {{text: string, originalChars: number, truncated: boolean}}
+ */
+export function applyNormalization(text, options = {}) {
+  if (typeof text !== 'string') {
+    throw new ContentError(ERROR_CODES.INVALID_DOCUMENT, 'normalization input must be a string');
+  }
+  const settings = { ...NORMALIZATION_OPTIONS, ...options };
+  if (!Number.isSafeInteger(settings.maxBodyChars) || settings.maxBodyChars <= 0) {
+    throw new ContentError(ERROR_CODES.INVALID_OPTION, 'maxBodyChars must be a positive safe integer');
+  }
+
+  const originalChars = text.length;
+  let output = text.replace(/\r\n?/g, '\n');
+  if (settings.stripHtml) {
+    output = stripHtml(output);
+  }
+  if (settings.normalizeFullWidth) {
+    output = toHalfWidth(output);
+  }
+  output = output
+    .split('\n')
+    .map((line) => line.replace(/[ \t]+$/g, ''))
+    .join('\n');
+  if (settings.collapseBlankLines) {
+    output = output.replace(/\n{3,}/g, '\n\n');
+  }
+  output = output.trim();
+
+  let truncated = false;
+  if (output.length > settings.maxBodyChars) {
+    output = `${output.slice(0, settings.maxBodyChars - 1).trimEnd()}…`;
+    truncated = true;
+  }
+  return { text: output, originalChars, truncated };
+}
+
+/**
+ * Normalize a document body into plain text and return normalization stats.
+ * @param {string} text
+ * @param {Partial<typeof NORMALIZATION_OPTIONS>} [options]
+ * @returns {string}
+ */
+export function normalizeText(text, options = {}) {
+  return applyNormalization(text, options).text;
+}
+
+/**
+ * Normalize a parsed document while preserving its source metadata.
+ * @param {object} document ParsedDocument from src/core/parser/
+ * @param {Partial<typeof NORMALIZATION_OPTIONS>} [options]
+ * @returns {{name: string, title: string, frontmatter: Record<string, string>, links: string[], text: string, originalChars: number, truncated: boolean, path?: string, bytes?: number, sha256?: string, encoding?: string}}
+ */
+export function normalizeDocument(document, options = {}) {
+  if (document === null || typeof document !== 'object' || typeof document.body !== 'string') {
+    throw new ContentError(
+      ERROR_CODES.INVALID_DOCUMENT,
+      'normalizeDocument requires a parsed document with a string "body" field',
+    );
+  }
+  const { text, originalChars, truncated } = applyNormalization(document.body, options);
+  const metadata = document.metadata ?? {};
+  const result = {
+    name: document.name ?? 'untitled.md',
+    title: typeof metadata.title === 'string' ? metadata.title : '',
+    frontmatter: metadata.frontmatter ?? {},
+    links: Array.isArray(metadata.links) ? [...metadata.links] : [],
+    text,
+    originalChars,
+    truncated,
+  };
+  for (const key of ['path', 'bytes', 'sha256', 'encoding']) {
+    if (document[key] !== undefined) {
+      result[key] = document[key];
+    }
+  }
+  return result;
+}
+
+export { NORMALIZATION_OPTIONS };
