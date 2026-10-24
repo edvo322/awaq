@@ -49,6 +49,9 @@ node src/cli/index.mjs verify
 # 打印解析后的项目根目录
 node src/cli/index.mjs root
 
+# 打印合并后的有效默认配置（JSON）
+node src/cli/index.mjs defaults
+
 # 使用自定义配置文件
 node src/cli/index.mjs verify --config config/defaults.json
 ```
