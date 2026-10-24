@@ -98,3 +98,45 @@ test('parser handles frontmatter, headings, links and invalid input', () => {
   assert.throws(() => api.parseDocument(null), /string or a loaded document/);
   assert.throws(() => api.extractTitle('title', { maxTitleLength: 1 }), /maxTitleLength/);
 });
+
+test('normalizer strips HTML, converts full width, collapses blanks and truncates', () => {
+  const result = api.applyNormalization(
+    '<strong>６６ＲＹ．ＶＩＰ</strong>  \r\n\r\n\r\nhello &amp; world  ',
+    { maxBodyChars: 100 },
+  );
+  assert.equal(result.text, '66RY.VIP\n\nhello & world');
+  assert.equal(result.truncated, false);
+  assert.equal(api.toHalfWidth('ＡＢＣ１２３'), 'ABC123');
+  assert.equal(api.stripHtml('<h1>Hi</h1>&nbsp;there'), ' Hi  there');
+
+  const limited = api.applyNormalization('abcdef', { maxBodyChars: 3 });
+  assert.equal(limited.text, 'ab…');
+  assert.equal(limited.truncated, true);
+
+  const preserved = api.normalizeDocument(api.parseDocument(makeDocument('# 标题\n\n<em>全角</em>')), {
+    stripHtml: false,
+    maxBodyChars: 500,
+  });
+  assert.equal(preserved.title, '标题');
+  assert.match(preserved.text, /<em>全角<\/em>/);
+  assert.throws(() => api.normalizeDocument({}), /parsed document/);
+  assert.throws(() => api.applyNormalization(123), /must be a string/);
+});
+
+test('renderer supports text, json, markdown formats and validates input', () => {
+  const normalized = api.normalizeDocument(api.parseDocument(makeDocument('# Demo\n\nBody text')));
+  assert.match(api.renderDocument(normalized, { format: 'text' }), /Demo \(sample\.md\)/);
+  assert.match(api.renderDocument(normalized, { format: 'markdown' }), /^# Demo/);
+
+  const json = JSON.parse(api.renderDocument(normalized, { format: 'json', includeMetadata: true }));
+  assert.equal(json.title, 'Demo');
+  assert.equal(json.sha256, normalized.sha256);
+  assert.deepEqual(json.links, []);
+
+  assert.equal(api.resolveFormat({}), 'text');
+  assert.equal(api.resolveFormat({ format: 'json' }), 'json');
+  assert.throws(() => api.resolveFormat({ format: 'xml' }), (err) => err.code === api.ERROR_CODES.INVALID_FORMAT);
+  assert.throws(() => api.renderDocument(null), /normalized document/);
+  assert.equal(api.renderDocuments([], { format: 'text' }), '');
+  assert.equal(JSON.parse(api.renderDocuments([normalized, normalized], { format: 'json' })).length, 2);
+});
