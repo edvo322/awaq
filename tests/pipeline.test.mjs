@@ -81,3 +81,20 @@ test('loader reads sources and enforces size, UTF-8 and path boundaries', async 
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('parser handles frontmatter, headings, links and invalid input', () => {
+  const text = '---\ntitle: Front Title\n---\n# Heading\n\nSee [site](https://example.com) and ![img](https://img.test/a.png).\n';
+  const doc = api.parseDocument(makeDocument(text));
+  assert.equal(doc.metadata.title, 'Front Title');
+  assert.equal(doc.metadata.heading, 'Heading');
+  assert.deepEqual(doc.metadata.links, ['https://example.com', 'https://img.test/a.png']);
+  assert.equal(doc.metadata.frontmatter.title, 'Front Title');
+  assert.ok(doc.body.startsWith('# Heading'));
+
+  assert.equal(api.extractTitle('# <strong>Hello</strong> World'), 'Hello World');
+  assert.equal(api.extractTitle('plain first line'), 'plain first line');
+  assert.equal(api.extractTitle('x'.repeat(300), { maxTitleLength: 10 }), 'xxxxxxxxx…');
+  assert.deepEqual(api.splitFrontmatter('no frontmatter').frontmatter, {});
+  assert.throws(() => api.parseDocument(null), /string or a loaded document/);
+  assert.throws(() => api.extractTitle('title', { maxTitleLength: 1 }), /maxTitleLength/);
+});
