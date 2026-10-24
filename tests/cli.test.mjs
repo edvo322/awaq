@@ -42,6 +42,12 @@ test('CLI help, root and defaults commands', async () => {
   const root = capture();
   assert.equal(await run(['root'], root.io), 0);
   assert.equal(root.out.join('\n'), (await loadConfig()).projectRoot);
+
+  const defaults = capture();
+  assert.equal(await run(['defaults'], defaults.io), 0);
+  const parsed = JSON.parse(defaults.out.join('\n'));
+  assert.equal(parsed.projectName, 'awaq-content-baseline');
+  assert.equal(parsed.pipeline.defaultFormat, 'text');
 });
 
 test('CLI inventory lists archived baseline', async () => {
