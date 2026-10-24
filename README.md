@@ -13,8 +13,15 @@
 │       └── 2026科普围观：020系统彩票app-36氪港股.md  # 原始 Markdown 内容（保持字节不变）
 ├── src/
 │   ├── core/
-│   │   ├── config.mjs                    # 配置加载与校验
-│   │   └── archive.mjs                   # 内容清单、SHA-256 与归档完整性校验
+│   │   ├── config.mjs                    # 配置加载、校验与默认值快照
+│   │   ├── errors.mjs                    # 统一错误码与 ContentError
+│   │   ├── archive.mjs                   # 兼容入口：内容清单、SHA-256 与归档完整性校验
+│   │   ├── loader/index.mjs              # 内容读取、路径边界、UTF-8 与大小校验
+│   │   ├── parser/index.mjs              # frontmatter、标题、链接与元数据解析
+│   │   ├── normalizer/index.mjs          # 正文规范化（HTML、全角、空行、长度上限）
+│   │   └── renderer/index.mjs            # text / json / markdown 输出生成
+│   ├── public-api/
+│   │   └── index.mjs                     # 稳定公共接口、createContentPipeline / processContent
 │   └── cli/
 │       └── index.mjs                     # 命令行入口
 └── tests/
