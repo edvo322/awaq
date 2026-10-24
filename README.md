@@ -1,6 +1,6 @@
 # awaq 内容基线项目
 
-本项目用于归档并校验原始 Markdown 内容资产，同时提供分层目录结构与可运行的基线校验 CLI。
+本项目用于归档并校验原始 Markdown 内容资产，同时提供分层目录结构与可运行的基线校验 CLI。自 0.2.0 起，内容处理被拆分为独立的 `loader`、`parser`、`normalizer`、`renderer` 模块，并通过 `src/public-api/` 暴露稳定公共接口与默认配置，不再直接耦合单一 Markdown 文件。
 
 ## 目录结构
 
