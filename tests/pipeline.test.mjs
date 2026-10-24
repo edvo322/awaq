@@ -140,3 +140,32 @@ test('renderer supports text, json, markdown formats and validates input', () =>
   assert.equal(api.renderDocuments([], { format: 'text' }), '');
   assert.equal(JSON.parse(api.renderDocuments([normalized, normalized], { format: 'json' })).length, 2);
 });
+
+test('createContentPipeline and processContent execute the full modular flow', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'awaq-pipeline-'));
+  try {
+    await writeFile(path.join(dir, 'a.md'), '---\ntitle: Cleaned\n---\n\n<strong>６６ＲＹ．ＣＣ</strong>\n\n[link](https://example.org)\n', 'utf8');
+    const pipeline = await api.createContentPipeline({
+      contentDir: dir,
+      pipeline: { defaultFormat: 'json' },
+    });
+    const result = await pipeline.process('a.md', { includeMetadata: true });
+    assert.equal(result.document.metadata.title, 'Cleaned');
+    assert.equal(result.normalized.text, '66RY.CC\n\n[link](https://example.org)');
+    assert.equal(JSON.parse(result.output).title, 'Cleaned');
+    assert.equal(JSON.parse(result.output).links[0], 'https://example.org');
+
+    const all = await pipeline.processAll();
+    assert.equal(all.length, 1);
+
+    const oneShot = await api.processContent('a.md', {
+      contentDir: dir,
+      format: 'markdown',
+      pipeline: { defaultFormat: 'text' },
+    });
+    assert.match(oneShot.output, /^# Cleaned/);
+    await assert.rejects(pipeline.processAll('not-an-array'), /must be an array/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
