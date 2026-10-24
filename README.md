@@ -75,7 +75,14 @@ node --test tests/*.test.mjs
 | `contentDir` | 内容目录（相对项目根目录解析） |
 | `archiveFileName` | 归档基线文件名 |
 | `markdownExtension` | 纳入清单的 Markdown 扩展名 |
-| `maxContentBytes` | `verify` 允许的最大文件字节数 |
+| `maxContentBytes` | 读取与 `verify` 允许的最大文件字节数 |
+| `pipeline.defaultFormat` | 渲染默认格式：`text`、`json` 或 `markdown` |
+| `pipeline.maxTitleLength` | 解析标题的最大长度（超出截断） |
+| `pipeline.maxBodyChars` | 规范化正文的最大字符数（超出截断并标记 `truncated`） |
+| `pipeline.stripHtml` | 规范化时是否移除 HTML 标签 |
+| `pipeline.normalizeFullWidth` | 规范化时是否将全角 ASCII 转为半角 |
+| `pipeline.collapseBlankLines` | 规范化时是否压缩连续空行 |
+| `cli.defaultCommand` | CLI 无参数时的默认命令 |
 
 `--config` 支持绝对路径或相对当前工作目录的路径；所有必需字段类型错误或 JSON 语法错误都会明确抛出。
 
