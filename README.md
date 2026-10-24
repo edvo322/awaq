@@ -25,7 +25,8 @@
 │   └── cli/
 │       └── index.mjs                     # 命令行入口
 └── tests/
-    ├── archive.test.mjs                  # 核心逻辑与边界校验测试
+    ├── archive.test.mjs                  # 核心兼容逻辑与边界校验测试
+    ├── pipeline.test.mjs                 # 四阶段模块与公共接口测试
     └── cli.test.mjs                      # CLI 参数与输出测试
 ```
 
