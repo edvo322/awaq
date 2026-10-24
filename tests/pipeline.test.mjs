@@ -29,3 +29,55 @@ test('public API exports stable core interfaces and defaults', () => {
   assert.equal(api.ERROR_CODES.SOURCE_TOO_LARGE, 'SOURCE_TOO_LARGE');
   assert.ok(new api.ContentError('CODE', 'msg') instanceof Error);
 });
+
+test('config resolution and validation merge pipeline defaults', () => {
+  const config = api.resolveConfig({ projectName: 'custom', pipeline: { defaultFormat: 'json' } });
+  assert.equal(config.projectName, 'custom');
+  assert.equal(config.pipeline.defaultFormat, 'json');
+  assert.equal(config.pipeline.stripHtml, true);
+  assert.equal(api.validateConfig(api.getDefaultConfig()).version, '0.2.0');
+
+  assert.throws(() => api.validateConfig({ projectName: 'x' }), /Missing required config key/);
+  assert.throws(
+    () => api.resolveConfig({ pipeline: { defaultFormat: 'yaml' } }),
+    /defaultFormat must be one of/,
+  );
+  assert.throws(
+    () => api.resolveConfig({ pipeline: { maxBodyChars: 0 } }),
+    /maxBodyChars must be a positive safe integer/,
+  );
+  assert.throws(() => api.resolveConfig(null), /Config overrides must be an object/);
+});
+
+test('loader reads sources and enforces size, UTF-8 and path boundaries', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'awaq-loader-'));
+  try {
+    const config = api.resolveConfig({ contentDir: dir, maxContentBytes: 64 });
+    const filePath = path.join(dir, 'doc.md');
+    await writeFile(filePath, '# 标题\n\n本性内容', 'utf8');
+    const loaded = await api.loadSource('doc.md', config);
+    assert.equal(loaded.name, 'doc.md');
+    assert.equal(loaded.text, '# 标题\n\n本性内容');
+    assert.equal(loaded.encoding, 'utf-8');
+    assert.equal(loaded.sha256, api.sha256(loaded.text));
+
+    assert.equal((await api.listSources(config))[0].name, 'doc.md');
+    assert.equal((await api.loadSources(config)).length, 1);
+
+    await assert.rejects(api.loadSource('../escape.md', config), /escapes content directory/);
+    await assert.rejects(api.loadSource('', config), /non-empty string/);
+
+    await writeFile(path.join(dir, 'big.md'), 'x'.repeat(65), 'utf8');
+    await assert.rejects(api.loadSource('big.md', config), (err) => err.code === api.ERROR_CODES.SOURCE_TOO_LARGE);
+
+    await writeFile(path.join(dir, 'empty.md'), '', 'utf8');
+    await assert.rejects(api.loadSource('empty.md', config), (err) => err.code === api.ERROR_CODES.SOURCE_EMPTY);
+
+    await writeFile(path.join(dir, 'bad.md'), Buffer.from([0xFF, 0xFE, 0xFD]));
+    await assert.rejects(api.loadSource('bad.md', config), (err) => err.code === api.ERROR_CODES.INVALID_DOCUMENT);
+
+    await assert.rejects(api.loadSource('missing.md', config), (err) => err.code === api.ERROR_CODES.SOURCE_NOT_FOUND);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
