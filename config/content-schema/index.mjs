@@ -24,3 +24,27 @@ function schemaError(message) {
 function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
+
+function assertStringArray(value, label, { min = 0 } = {}) {
+  if (!Array.isArray(value) || value.length < min || value.some((item) => typeof item !== 'string' || item.trim() === '')) {
+    throw schemaError(`${label} must be an array of non-empty strings${min ? ` with at least ${min} item(s)` : ''}`);
+  }
+}
+
+function assertPositiveInt(value, label) {
+  if (!Number.isSafeInteger(value) || value <= 0) {
+    throw schemaError(`${label} must be a positive safe integer`);
+  }
+}
+
+function assertBoolean(value, label) {
+  if (typeof value !== 'boolean') {
+    throw schemaError(`${label} must be a boolean`);
+  }
+}
+
+/**
+ * Validate and merge a partial content schema against the packaged defaults.
+ * @param {unknown} [overrides]
+ * @returns {object} A deep-cloned effective schema.
+ */
