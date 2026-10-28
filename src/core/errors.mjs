@@ -20,6 +20,20 @@ export class ContentError extends Error {
   }
 }
 
+/**
+ * Format a file/line/column location prefix for diagnostic messages.
+ * @param {{file?: string, line?: number, column?: number}} location
+ * @returns {string}
+ */
+export function formatLocation(location = {}) {
+  if (typeof location.file !== 'string' || location.file === '') {
+    return '';
+  }
+  const line = Number.isSafeInteger(location.line) && location.line > 0 ? `:${location.line}` : '';
+  const column = Number.isSafeInteger(location.column) && location.column > 0 ? `:${location.column}` : '';
+  return `${location.file}${line}${column}`;
+}
+
 export const ERROR_CODES = Object.freeze({
   INVALID_CONFIG: 'INVALID_CONFIG',
   INVALID_OPTION: 'INVALID_OPTION',
