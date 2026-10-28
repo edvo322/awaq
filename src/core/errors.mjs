@@ -12,6 +12,11 @@ export class ContentError extends Error {
     super(location ? `${location}: ${message}` : message, options.cause === undefined ? undefined : { cause: options.cause });
     this.name = 'ContentError';
     this.code = code;
+    this.file = options.file;
+    this.line = options.line;
+    this.column = options.column;
+    this.field = options.field;
+    this.details = options.details;
   }
 }
 
