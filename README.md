@@ -86,6 +86,54 @@ node --test tests/*.test.mjs
 
 `--config` 支持绝对路径或相对当前工作目录的路径；所有必需字段类型错误或 JSON 语法错误都会明确抛出。
 
+## 公共 API
+
+所有稳定入口由 `src/public-api/index.mjs` 导出；模块错误统一为 `ContentError`，可通过 `err.code` 判断（见 `ERROR_CODES`）。
+
+```js
+import {
+  createContentPipeline,
+  processContent,
+  getDefaultConfig,
+  loadSource,
+  parseDocument,
+  normalizeDocument,
+  renderDocument,
+} from './src/public-api/index.mjs';
+
+// 端到端：读取 -> 解析 -> 规范化 -> 渲染
+const pipeline = await createContentPipeline({
+  contentDir: 'docs/content',
+  pipeline: { defaultFormat: 'json' },
+});
+const result = await pipeline.process('2026科普围观：020系统彩票app-36氪港股.md', {
+  includeMetadata: true,
+});
+console.log(result.loaded.sha256, result.document.metadata.title, result.normalized.text);
+console.log(result.output);
+
+// 单文件便捷入口，也可直接调用单阶段函数
+const oneShot = await processContent('docs/content/example.md', { format: 'markdown' });
+const parsed = parseDocument(loadSource ? '# 标题\n正文' : '');
+const normalized = normalizeDocument(parsed, { maxBodyChars: 500 });
+console.log(renderDocument(normalized, { format: 'text' }));
+```
+
+主要接口：
+
+| 接口 | 说明 |
+| --- | --- |
+| `createContentPipeline(options?)` | 创建绑定配置的流水线，提供 `load`、`parse`、`normalize`、`render`、`process`、`processAll` |
+| `processContent(source, options?)` | 单次执行完整流水线 |
+| `getDefaultConfig()` / `resolveConfig(overrides?)` / `validateConfig(raw)` / `loadConfig(path?)` | 默认配置与配置校验入口 |
+| `loadSource(source, config?, options?)` / `loadSources(config)` / `listSources(config)` | 内容读取阶段 |
+| `parseDocument(source, options?)` / `parseMetadata(source, options?)` | 元数据解析阶段 |
+| `normalizeDocument(document, options?)` / `normalizeText(text, options?)` | 正文规范化阶段 |
+| `renderDocument(result, options?)` / `renderDocuments(results, options?)` | 输出生成阶段 |
+| `ContentError`, `ERROR_CODES`, `SUPPORTED_FORMATS` | 稳定错误类型、错误码与输出格式常量 |
+
+`src/core/archive.mjs` 保留 `sha256`、`listContentFiles`、`inspectArchive`，内部委托至 `loader`，以保证既有 CLI 和测试兼容。
+
 ## 变更记录
 
 详见 [CHANGELOG.md](CHANGELOG.md)。
