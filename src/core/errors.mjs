@@ -8,7 +8,8 @@ export class ContentError extends Error {
    * @param {{cause?: unknown, file?: string, line?: number, column?: number, field?: string, details?: unknown[]}} [options]
    */
   constructor(code, message, options = {}) {
-    super(message, options.cause === undefined ? undefined : { cause: options.cause });
+    const location = formatLocation(options);
+    super(location ? `${location}: ${message}` : message, options.cause === undefined ? undefined : { cause: options.cause });
     this.name = 'ContentError';
     this.code = code;
   }
