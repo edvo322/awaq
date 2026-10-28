@@ -5,7 +5,7 @@ export class ContentError extends Error {
   /**
    * @param {string} code Machine-readable error code.
    * @param {string} message Human-readable description.
-   * @param {{cause?: unknown}} [options]
+   * @param {{cause?: unknown, file?: string, line?: number, column?: number, field?: string, details?: unknown[]}} [options]
    */
   constructor(code, message, options = {}) {
     super(message, options.cause === undefined ? undefined : { cause: options.cause });
