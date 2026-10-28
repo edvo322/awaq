@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "strict": false,
+  "encoding": "utf-8",
+  "allowBom": true,
+  "fileName": {
+    "extension": ".md",
+    "maxLength": 120,
+    "forbiddenNames": ["CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"],
+    "allowSpaces": true,
+    "allowUnicode": true
+  },
+  "frontmatter": {
+    "required": ["title", "date"],
+    "optional": ["updated", "author", "source", "description", "tags", "slug"],
+    "allowUnknown": false,
+    "maxFields": 24,
+    "maxTitleLength": 120,
+    "dateFields": ["date", "updated"],
+    "dateFormat": "YYYY-MM-DD"
+  },
+  "structure": {
+    "requireFrontmatter": true,
+    "minHeadingLevel": 1,
+    "maxHeadingLevel": 4,
+    "requireH1": true,
+    "requireSingleH1": true,
+    "maxHeadingLength": 120,
+    "maxLineLength": 2000
+  },
+  "links": {
+    "allowedProtocols": ["http:", "https:"],
+    "allowRelative": true,
+    "maxUrlLength": 2048
+  },
+  "paths": {
+    "forbiddenSegments": ["..", ".git", "node_modules"],
+    "forbiddenCharacters": ["\\", "<", ">", ":", "\"", "|", "?", "*", "\u0000"]
+  }
+}
