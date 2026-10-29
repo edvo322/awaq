@@ -36,7 +36,13 @@ function toSourceRecord(source) {
  * @param {string} text
  * @returns {{frontmatter: Record<string, string>, body: string}}
  */
-export function splitFrontmatter(text) {
+export function splitFrontmatter(text, options = {}) {
+  if (options.schema) {
+    return assertValidDocument({ name: options.name ?? 'untitled.md', text }, {
+      schema: options.schema,
+      file: options.file,
+    });
+  }
   const match = FRONTMATTER_RE.exec(text);
   if (!match) {
     return { frontmatter: {}, body: text };
