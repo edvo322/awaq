@@ -124,6 +124,13 @@ export function extractLinks(body) {
  */
 export function parseMetadata(source, options = {}) {
   const record = toSourceRecord(source);
+  if (options.schema) {
+    return validateDocument(record, {
+      schema: options.schema,
+      file: options.file ?? record.path ?? record.name,
+      lineOffset: options.lineOffset,
+    });
+  }
   const { frontmatter, body } = splitFrontmatter(record.text);
   const headingMatch = HEADING_RE.exec(body);
   const heading = headingMatch ? cleanTitle(headingMatch[1], options.maxTitleLength ?? 120) || null : null;
