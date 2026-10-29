@@ -43,6 +43,7 @@ export function resolveSourcePath(source, config = {}) {
     throw new ContentError(
       ERROR_CODES.INVALID_PATH,
       `Source path escapes content directory: ${raw}`,
+      { file: raw },
     );
   }
   return { name: path.basename(absolute), path: absolute };
