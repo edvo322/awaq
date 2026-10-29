@@ -41,7 +41,7 @@ export function resolveSourcePath(source, config = {}) {
     !absolute.startsWith(`${baseDir}${path.sep}`)
   ) {
     throw new ContentError(
-      ERROR_CODES.INVALID_OPTION,
+      ERROR_CODES.INVALID_PATH,
       `Source path escapes content directory: ${raw}`,
     );
   }
