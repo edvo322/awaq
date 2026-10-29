@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { ContentError, ERROR_CODES } from '../errors.mjs';
+import { validateEncoding, validateFileName, validateSourcePath } from '../validator/index.mjs';
 
 const utf8Decoder = new TextDecoder('utf-8', { fatal: true });
 
