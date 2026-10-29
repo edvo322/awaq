@@ -167,7 +167,12 @@ export async function listSources(config) {
   return entries
     .filter((entry) => entry.isFile() && entry.name.endsWith(markdownExtension))
     .sort((a, b) => a.name.localeCompare(b.name, 'zh-Hans-CN'))
-    .map((entry) => ({ name: entry.name, path: path.join(contentDir, entry.name) }));
+    .map((entry) => {
+      if (config.contentSchema) {
+        validateFileName(entry.name, config.contentSchema);
+      }
+      return { name: entry.name, path: path.join(contentDir, entry.name) };
+    });
 }
 
 /**
