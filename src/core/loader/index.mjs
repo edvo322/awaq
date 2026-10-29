@@ -46,7 +46,11 @@ export function resolveSourcePath(source, config = {}) {
       { file: raw },
     );
   }
-  return { name: path.basename(absolute), path: absolute };
+  const name = path.basename(absolute);
+  if (schema) {
+    validateFileName(name, schema);
+  }
+  return { name, path: absolute };
 }
 
 /**
