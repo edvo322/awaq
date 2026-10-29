@@ -152,6 +152,13 @@ export function parseMetadata(source, options = {}) {
  */
 export function parseDocument(source, options = {}) {
   const record = toSourceRecord(source);
+  if (options.schema) {
+    assertValidDocument(record, {
+      schema: options.schema,
+      file: options.file ?? record.path ?? record.name,
+      lineOffset: options.lineOffset,
+    });
+  }
   const { frontmatter, body } = splitFrontmatter(record.text);
   const metadata = parseMetadata(record, options);
   const document = {
