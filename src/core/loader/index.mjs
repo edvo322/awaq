@@ -101,10 +101,32 @@ export async function loadSource(source, config = {}, options = {}) {
   }
 
   let text;
-  try {
-    text = utf8Decoder.decode(buffer);
-  } catch (error) {
-    throw new ContentError(ERROR_CODES.INVALID_DOCUMENT, `${label} is not valid UTF-8: ${filePath}`, { cause: error });
+  if (config.contentSchema) {
+    try {
+      text = validateEncoding(buffer, {
+        file: filePath,
+        encoding: config.contentSchema.encoding,
+        allowBom: config.contentSchema.allowBom,
+      });
+    } catch (error) {
+      if (error instanceof ContentError && error.code === ERROR_CODES.INVALID_ENCODING) {
+        throw new ContentError(
+          ERROR_CODES.INVALID_ENCODING,
+          `${label} encoding check failed: ${error.message}`,
+          { file: filePath, line: error.line, cause: error },
+        );
+      }
+      throw error;
+    }
+  } else {
+    try {
+      text = utf8Decoder.decode(buffer);
+    } catch (error) {
+      throw new ContentError(ERROR_CODES.INVALID_DOCUMENT, `${label} is not valid UTF-8: ${filePath}`, {
+        file: filePath,
+        cause: error,
+      });
+    }
   }
 
   return {
