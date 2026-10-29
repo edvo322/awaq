@@ -27,6 +27,10 @@ export function resolveSourcePath(source, config = {}) {
   if (typeof raw !== 'string' || raw.trim() === '') {
     throw new ContentError(ERROR_CODES.INVALID_OPTION, 'source must be a non-empty string or { name | path }');
   }
+  const schema = config.contentSchema;
+  if (schema) {
+    validateSourcePath(raw, schema);
+  }
 
   const baseDir = config.contentDir ? path.resolve(config.contentDir) : process.cwd();
   const absolute = path.isAbsolute(raw) ? path.resolve(raw) : path.resolve(baseDir, raw);
