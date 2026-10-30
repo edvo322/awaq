@@ -103,3 +103,82 @@ export function validateFileName(name, schema = {}) {
   }
   return file;
 }
+
+/**
+ * Validate a source path for illegal segments and characters.
+ * @param {string} raw
+ * @param {object} [schema]
+ * @returns {string}
+ */
+export function validateSourcePath(raw, schema = {}) {
+  const settings = resolveContentSchema(schema).paths;
+  const loc = { file: typeof raw === 'string' ? raw : String(raw), field: 'path' };
+  if (typeof raw !== 'string' || raw.trim() === '') {
+    throw validationError(ERROR_CODES.INVALID_PATH, 'Source path must be a non-empty string', loc);
+  }
+  for (const char of settings.forbiddenCharacters) {
+    if (raw.includes(char)) {
+      if (char === ':' && /^[A-Za-z]:[\\/]/.test(raw)) continue;
+      throw validationError(
+        ERROR_CODES.INVALID_PATH,
+        `Source path contains forbidden character ${JSON.stringify(char)}: ${raw}`,
+        loc,
+      );
+    }
+  }
+  const segments = raw.split(/[\\/]/);
+  for (const segment of segments) {
+    if (settings.forbiddenSegments.includes(segment)) {
+      throw validationError(
+        ERROR_CODES.INVALID_PATH,
+        `Source path contains forbidden segment "${segment}": ${raw}`,
+        loc,
+      );
+    }
+  }
+  return raw;
+}
+
+/**
+ * Decode a UTF-8 buffer with schema-controlled BOM and encoding checks.
+ * @param {Uint8Array} buffer
+ * @param {{file?: string, encoding?: string, allowBom?: boolean}} [options]
+ * @returns {string}
+ */
+export function validateEncoding(buffer, options = {}) {
+  const file = options.file ?? 'untitled.md';
+  if (!(buffer instanceof Uint8Array)) {
+    throw validationError(ERROR_CODES.INVALID_ENCODING, 'Input must be a byte buffer for encoding validation', { file });
+  }
+  const expected = options.encoding ?? 'utf-8';
+  if (expected !== 'utf-8') {
+    throw validationError(ERROR_CODES.INVALID_ENCODING, `Unsupported encoding "${expected}"; only utf-8 is allowed`, {
+      file,
+    });
+  }
+  if (buffer.length >= 3 && buffer[0] === 0xEF && buffer[1] === 0xBB && buffer[2] === 0xBF) {
+    if (!options.allowBom) {
+      throw validationError(ERROR_CODES.INVALID_ENCODING, 'UTF-8 BOM is not allowed', { file, line: 1 });
+    }
+  } else if (buffer.length >= 2 && buffer[0] === 0xFF && buffer[1] === 0xFE) {
+    throw validationError(ERROR_CODES.INVALID_ENCODING, 'UTF-16LE content is not allowed; expected UTF-8', { file });
+  } else if (buffer.length >= 2 && buffer[0] === 0xFE && buffer[1] === 0xFF) {
+    throw validationError(ERROR_CODES.INVALID_ENCODING, 'UTF-16BE content is not allowed; expected UTF-8', { file });
+  }
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+  } catch (error) {
+    throw validationError(ERROR_CODES.INVALID_ENCODING, 'Content is not valid UTF-8', {
+      file,
+      cause: error,
+    });
+  }
+}
+
+/**
+ * Parse and validate YAML-style frontmatter lines with exact line numbers.
+ * @param {string} text
+ * @param {object} [schema]
+ * @param {{file?: string, lineOffset?: number}} [options]
+ * @returns {{frontmatter: Record<string, string>, body: string, bodyStartLine: number}}
+ */
