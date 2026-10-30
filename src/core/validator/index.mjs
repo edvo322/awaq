@@ -396,3 +396,140 @@ export function validateHeadings(body, schema = {}, options = {}) {
  * @param {{file?: string, lineOffset?: number}} [options]
  * @returns {string[]}
  */
+export function validateLinks(body, schema = {}, options = {}) {
+  const settings = resolveContentSchema(schema).links;
+  const file = options.file ?? 'untitled.md';
+  const lineOffset = options.lineOffset ?? 0;
+  const links = new Set();
+  const lines = body.split(/\r?\n/);
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    const lineNo = lineOffset + i + 1;
+    if (line.length > (resolveContentSchema(schema).structure.maxLineLength ?? 2000)) {
+      throw validationError(
+        ERROR_CODES.INVALID_CONTENT_STRUCTURE,
+        `Line exceeds maximum length of ${resolveContentSchema(schema).structure.maxLineLength} characters`,
+        { file, line: lineNo },
+      );
+    }
+    for (const match of line.matchAll(LINK_TOKEN_RE)) {
+      const url = match[2].trim();
+      const column = (match.index ?? 0) + 1;
+      if (url.length > settings.maxUrlLength) {
+        throw validationError(
+          ERROR_CODES.INVALID_LINK,
+          `Link destination exceeds ${settings.maxUrlLength} characters`,
+          { file, line: lineNo, column },
+        );
+      }
+      if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(url)) {
+        const protocol = url.slice(0, url.indexOf(':') + 1).toLowerCase();
+        if (!settings.allowedProtocols.includes(protocol)) {
+          throw validationError(ERROR_CODES.INVALID_LINK, `Unsupported link protocol "${protocol}"`, {
+            file,
+            line: lineNo,
+            column,
+          });
+        }
+      } else if (url.startsWith('//')) {
+        throw validationError(ERROR_CODES.INVALID_LINK, `Protocol-relative links are not allowed: ${url}`, {
+          file,
+          line: lineNo,
+          column,
+        });
+      } else if (!settings.allowRelative) {
+        throw validationError(ERROR_CODES.INVALID_LINK, `Relative links are not allowed: ${url}`, {
+          file,
+          line: lineNo,
+          column,
+        });
+      } else if (url.includes('..') || /[<>\"\s]/.test(url) || /^[\\/]/.test(url)) {
+        throw validationError(ERROR_CODES.INVALID_PATH, `Invalid relative link path: ${url}`, {
+          file,
+          line: lineNo,
+          column,
+        });
+      }
+      if (/^https?:\/\//i.test(url)) {
+        links.add(url);
+      }
+    }
+  }
+  return [...links];
+}
+
+/**
+ * Validate a complete source record with schema, returning structured diagnostics.
+ * @param {string | object} source
+ * @param {{schema?: object, strict?: boolean, file?: string, lineOffset?: number}} [options]
+ * @returns {{file: string, valid: boolean, errors: ContentError[], frontmatter: Record<string, string>, headings: object[], links: string[], body: string, bodyStartLine: number}}
+ */
+export function validateDocument(source, options = {}) {
+  const schema = resolveContentSchema(options.schema ?? {});
+  const record = typeof source === 'string'
+    ? { name: 'untitled.md', text: source }
+    : source ?? {};
+  const file = options.file ?? displayFile(record);
+  const errors = [];
+  const emit = (fn) => {
+    try {
+      return fn();
+    } catch (error) {
+      if (error instanceof ContentError) {
+        errors.push(error);
+        return undefined;
+      }
+      throw error;
+    }
+  };
+
+  let frontmatter = {};
+  let body = typeof record.text === 'string' ? record.text : '';
+  let bodyStartLine = options.lineOffset ?? 1;
+  let headings = [];
+  let links = [];
+
+  if (typeof record.text !== 'string') {
+    errors.push(validationError(ERROR_CODES.INVALID_DOCUMENT, 'Document must include a string "text" field', { file }));
+  } else {
+    if (record.name !== undefined) {
+      emit(() => validateFileName(record.name, schema));
+    }
+    const fm = emit(() => validateFrontmatter(record.text, schema, { file, lineOffset: bodyStartLine }));
+    if (fm) {
+      frontmatter = fm.frontmatter;
+      body = fm.body;
+      bodyStartLine = fm.bodyStartLine;
+    }
+    const headingResult = emit(() => validateHeadings(body, schema, { file, lineOffset: bodyStartLine }));
+    if (headingResult) headings = headingResult.headings;
+    const validatedLinks = emit(() => validateLinks(body, schema, { file, lineOffset: bodyStartLine }));
+    if (validatedLinks) links = validatedLinks;
+  }
+
+  return {
+    file,
+    valid: errors.length === 0,
+    errors,
+    frontmatter,
+    headings,
+    links,
+    body,
+    bodyStartLine,
+  };
+}
+
+/**
+ * Assert that a source passes all schema validations, throwing the first located error.
+ * @param {string | object} source
+ * @param {object} [options]
+ * @returns {object} Validation result.
+ */
+export function assertValidDocument(source, options = {}) {
+  const result = validateDocument(source, options);
+  if (!result.valid) {
+    throw result.errors[0];
+  }
+  return result;
+}
