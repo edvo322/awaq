@@ -319,3 +319,80 @@ export function validateFrontmatter(text, schema = {}, options = {}) {
   const body = lines.slice(closingIndex + 1).join('\n');
   return { frontmatter, body, bodyStartLine: lineOffset + closingIndex + 2 };
 }
+
+/**
+ * Validate heading levels and structure in a Markdown body.
+ * @param {string} body
+ * @param {object} [schema]
+ * @param {{file?: string, lineOffset?: number}} [options]
+ * @returns {{headings: Array<{level: number, text: string, line: number}>}}
+ */
+export function validateHeadings(body, schema = {}, options = {}) {
+  const settings = resolveContentSchema(schema).structure;
+  const file = options.file ?? 'untitled.md';
+  const lineOffset = options.lineOffset ?? 0;
+  const lines = body.split(/\r?\n/);
+  const headings = [];
+  let inFence = false;
+  let fenceChar = '';
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    const lineNo = lineOffset + i + 1;
+    const fence = /^[ \t]*(`{3,}|~{3,})/.exec(line);
+    if (fence) {
+      if (!inFence) {
+        inFence = true;
+        fenceChar = fence[1][0];
+      } else if (fence[1][0] === fenceChar) {
+        inFence = false;
+      }
+      continue;
+    }
+    if (inFence) continue;
+
+    const match = HEADING_LINE_RE.exec(line);
+    if (!match) continue;
+    const level = match[1].length;
+    const text = match[2].trim();
+    if (level < settings.minHeadingLevel || level > settings.maxHeadingLevel) {
+      throw validationError(
+        ERROR_CODES.INVALID_HEADING_LEVEL,
+        `Heading level ${level} is outside allowed range ${settings.minHeadingLevel}-${settings.maxHeadingLevel}`,
+        { file, line: lineNo },
+      );
+    }
+    if (text.length > settings.maxHeadingLength) {
+      throw validationError(
+        ERROR_CODES.INVALID_CONTENT_STRUCTURE,
+        `Heading exceeds ${settings.maxHeadingLength} characters`,
+        { file, line: lineNo },
+      );
+    }
+    headings.push({ level, text, line: lineNo });
+  }
+
+  const h1s = headings.filter((heading) => heading.level === 1);
+  if (settings.requireH1 && h1s.length === 0) {
+    throw validationError(ERROR_CODES.INVALID_CONTENT_STRUCTURE, 'Document must contain a level-1 heading', {
+      file,
+      line: lineOffset + 1,
+    });
+  }
+  if (settings.requireSingleH1 && h1s.length > 1) {
+    throw validationError(
+      ERROR_CODES.INVALID_CONTENT_STRUCTURE,
+      `Document must contain exactly one level-1 heading (found ${h1s.length})`,
+      { file, line: h1s[1].line },
+    );
+  }
+  return { headings };
+}
+
+/**
+ * Validate Markdown link and image destinations.
+ * @param {string} body
+ * @param {object} [schema]
+ * @param {{file?: string, lineOffset?: number}} [options]
+ * @returns {string[]}
+ */
