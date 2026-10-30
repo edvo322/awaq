@@ -182,3 +182,140 @@ export function validateEncoding(buffer, options = {}) {
  * @param {{file?: string, lineOffset?: number}} [options]
  * @returns {{frontmatter: Record<string, string>, body: string, bodyStartLine: number}}
  */
+export function validateFrontmatter(text, schema = {}, options = {}) {
+  const settings = resolveContentSchema(schema).frontmatter;
+  const file = options.file ?? 'untitled.md';
+  const lineOffset = options.lineOffset ?? 0;
+  const lines = text.split(/\r?\n/);
+  const first = lines[0] ?? '';
+  const hasBom = first.charCodeAt(0) === 0xFEFF;
+  const startLine = lineOffset + 1;
+  const firstLine = hasBom ? first.slice(1) : first;
+
+  if (!/^---[ \t]*$/.test(firstLine)) {
+    if (settings.requireFrontmatter !== false && schema.structure?.requireFrontmatter !== false) {
+      throw validationError(ERROR_CODES.MISSING_REQUIRED_FIELD, 'Missing required frontmatter block ("---")', {
+        file,
+        line: startLine,
+        field: 'frontmatter',
+      });
+    }
+    return { frontmatter: {}, body: text, bodyStartLine: startLine };
+  }
+
+  const frontmatter = {};
+  const declaredFields = new Set();
+  let closingIndex = -1;
+  for (let i = 1; i < lines.length; i += 1) {
+    const line = lines[i];
+    const lineNo = lineOffset + i + 1;
+    if (/^---[ \t]*$/.test(line)) {
+      closingIndex = i;
+      break;
+    }
+    if (/^[ \t]*$/.test(line)) continue;
+
+    const field = FRONTMATTER_LINE_RE.exec(line.trim());
+    if (!field) {
+      throw validationError(ERROR_CODES.INVALID_FRONTMATTER, `Malformed frontmatter line: ${line.trim()}`, {
+        file,
+        line: lineNo,
+        field: 'frontmatter',
+      });
+    }
+    const [, key, rawValue] = field;
+    if (!FRONTMATTER_KEY_RE.test(key)) {
+      throw validationError(ERROR_CODES.INVALID_FRONTMATTER, `Invalid frontmatter key: ${key}`, {
+        file,
+        line: lineNo,
+        field: key,
+      });
+    }
+    if (declaredFields.has(key)) {
+      throw validationError(ERROR_CODES.INVALID_FRONTMATTER, `Duplicate frontmatter key: ${key}`, {
+        file,
+        line: lineNo,
+        field: key,
+      });
+    }
+    declaredFields.add(key);
+    if (declaredFields.size > settings.maxFields) {
+      throw validationError(
+        ERROR_CODES.INVALID_FRONTMATTER,
+        `Frontmatter exceeds ${settings.maxFields} fields`,
+        { file, line: lineNo },
+      );
+    }
+    const known = settings.required.includes(key) || settings.optional.includes(key);
+    if (!known && !settings.allowUnknown && schema.allowUnknown !== true) {
+      throw validationError(ERROR_CODES.INVALID_FIELD, `Unknown frontmatter field: ${key}`, {
+        file,
+        line: lineNo,
+        field: key,
+      });
+    }
+    frontmatter[key] = rawValue.trim().replace(QUOTED_DATE_RE, '$2');
+  }
+
+  if (closingIndex === -1) {
+    throw validationError(ERROR_CODES.INVALID_FRONTMATTER, 'Unclosed frontmatter block (missing "---")', {
+      file,
+      line: startLine,
+      field: 'frontmatter',
+    });
+  }
+
+  for (const required of settings.required) {
+    if (!declaredFields.has(required)) {
+      throw validationError(ERROR_CODES.MISSING_REQUIRED_FIELD, `Missing required frontmatter field: ${required}`, {
+        file,
+        line: startLine,
+        field: required,
+      });
+    }
+    if (frontmatter[required] === '') {
+      throw validationError(ERROR_CODES.INVALID_FIELD, `Required frontmatter field is empty: ${required}`, {
+        file,
+        line: startLine,
+        field: required,
+      });
+    }
+  }
+
+  if (settings.required.includes('title') && frontmatter.title.length > settings.maxTitleLength) {
+    throw validationError(
+      ERROR_CODES.INVALID_FIELD,
+      `Frontmatter title exceeds ${settings.maxTitleLength} characters`,
+      { file, line: startLine, field: 'title' },
+    );
+  }
+
+  for (const dateField of settings.dateFields) {
+    if (frontmatter[dateField] === undefined || frontmatter[dateField] === '') continue;
+    const pattern = DATE_FORMATS[settings.dateFormat] ?? DATE_FORMATS['YYYY-MM-DD'];
+    const value = frontmatter[dateField];
+    if (!pattern.test(value)) {
+      throw validationError(
+        ERROR_CODES.INVALID_DATE_FORMAT,
+        `Frontmatter "${dateField}" must use ${settings.dateFormat} format: ${value}`,
+        { file, line: startLine, field: dateField },
+      );
+    }
+    const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (
+      date.getUTCFullYear() !== year ||
+      date.getUTCMonth() !== month - 1 ||
+      date.getUTCDate() !== day
+    ) {
+      throw validationError(
+        ERROR_CODES.INVALID_DATE_FORMAT,
+        `Frontmatter "${dateField}" is not a real calendar date: ${value}`,
+        { file, line: startLine, field: dateField },
+      );
+    }
+  }
+
+  const body = lines.slice(closingIndex + 1).join('\n');
+  return { frontmatter, body, bodyStartLine: lineOffset + closingIndex + 2 };
+}
