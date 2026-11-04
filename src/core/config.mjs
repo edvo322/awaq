@@ -31,25 +31,14 @@ Object.freeze(defaults);
 
 const DEFAULT_PIPELINE = defaults.pipeline;
 
-function assertNonEmptyString(value, label) {
-  if (typeof value !== 'string' || value.trim() === '') {
-    throw configError(`${label} must be a non-empty string`);
-  }
-}
-
-function assertPositiveInt(value, label) {
-  if (!Number.isSafeInteger(value) || value <= 0) {
-    throw configError(`${label} must be a positive safe integer`);
-  }
-}
-
 /**
  * Validate a configuration object and merge optional defaults.
  * @param {unknown} raw
  * @param {string} [source]
  * @returns {object}
  */
-export function validateConfig(raw, source = 'config') {
+export function validateConfig(raw, source = 'config', file) {
+  const fail = (message) => configError(message, undefined, file);
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
     throw configError(`Config at ${source} must be a JSON object`);
   }
