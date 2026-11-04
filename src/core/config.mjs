@@ -66,10 +66,10 @@ export function validateConfig(raw, source = 'config', file) {
   if (typeof raw.markdownExtension !== 'string' || !raw.markdownExtension.startsWith('.') || raw.markdownExtension.length === 1) {
     throw fail('config.markdownExtension must start with "." and include an extension');
   }
-  assertPositiveInt(raw.maxContentBytes, 'config.maxContentBytes');
+  assertPosInt(raw.maxContentBytes, 'config.maxContentBytes');
 
   if (raw.version !== undefined) {
-    assertNonEmptyString(raw.version, 'config.version');
+    assertNonEmpty(raw.version, 'config.version');
   }
 
   if (raw.pipeline !== undefined && (raw.pipeline === null || typeof raw.pipeline !== 'object' || Array.isArray(raw.pipeline))) {
