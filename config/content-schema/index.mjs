@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import path from 'node:path';
+import { ContentError, ERROR_CODES } from '../../src/core/errors.mjs';
 
 export const schemaConfigPath = fileURLToPath(new URL('./defaults.json', import.meta.url));
 
@@ -16,9 +16,7 @@ export const DATE_FORMATS = Object.freeze({
 export const FRONTMATTER_KEY_RE = /^[A-Za-z][A-Za-z0-9_-]*$/;
 
 function schemaError(message) {
-  const error = new Error(message);
-  error.name = 'ContentSchemaError';
-  return error;
+  return new ContentError(ERROR_CODES.INVALID_SCHEMA, message);
 }
 
 function isPlainObject(value) {
