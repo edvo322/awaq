@@ -2,15 +2,18 @@ import { readFileSync } from 'node:fs';
 import { readFile as readFileAsync } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { ContentError, ERROR_CODES } from './errors.mjs';
+import { ContentError, ERROR_CODES, normalizeError } from './errors.mjs';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const defaultConfigPath = path.join(projectRoot, 'config', 'defaults.json');
 
 const REQUIRED_KEYS = ['projectName', 'contentDir', 'archiveFileName', 'markdownExtension', 'maxContentBytes'];
 
-function configError(message, cause) {
-  return new ContentError(ERROR_CODES.INVALID_CONFIG, message, cause === undefined ? undefined : { cause });
+function configError(message, cause, file) {
+  return new ContentError(ERROR_CODES.INVALID_CONFIG, message, {
+    ...(file === undefined ? {} : { file }),
+    ...(cause === undefined ? {} : { cause }),
+  });
 }
 
 /**
