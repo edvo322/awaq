@@ -73,11 +73,11 @@ export function validateConfig(raw, source = 'config', file) {
   }
 
   if (raw.pipeline !== undefined && (raw.pipeline === null || typeof raw.pipeline !== 'object' || Array.isArray(raw.pipeline))) {
-    throw configError('config.pipeline must be an object');
+    throw fail('config.pipeline must be an object');
   }
   const pipeline = { ...DEFAULT_PIPELINE, ...(raw.pipeline ?? {}) };
   if (!SUPPORTED_FORMATS.includes(pipeline.defaultFormat)) {
-    throw configError(`config.pipeline.defaultFormat must be one of: ${SUPPORTED_FORMATS.join(', ')}`);
+    throw fail(`config.pipeline.defaultFormat must be one of: ${SUPPORTED_FORMATS.join(', ')}`);
   }
   assertPositiveInt(pipeline.maxTitleLength, 'config.pipeline.maxTitleLength');
   assertPositiveInt(pipeline.maxBodyChars, 'config.pipeline.maxBodyChars');
