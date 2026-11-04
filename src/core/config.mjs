@@ -79,11 +79,11 @@ export function validateConfig(raw, source = 'config', file) {
   if (!SUPPORTED_FORMATS.includes(pipeline.defaultFormat)) {
     throw fail(`config.pipeline.defaultFormat must be one of: ${SUPPORTED_FORMATS.join(', ')}`);
   }
-  assertPositiveInt(pipeline.maxTitleLength, 'config.pipeline.maxTitleLength');
-  assertPositiveInt(pipeline.maxBodyChars, 'config.pipeline.maxBodyChars');
+  assertPosInt(pipeline.maxTitleLength, 'config.pipeline.maxTitleLength');
+  assertPosInt(pipeline.maxBodyChars, 'config.pipeline.maxBodyChars');
   for (const flag of ['stripHtml', 'normalizeFullWidth', 'collapseBlankLines']) {
     if (typeof pipeline[flag] !== 'boolean') {
-      throw configError(`config.pipeline.${flag} must be a boolean`);
+      throw fail(`config.pipeline.${flag} must be a boolean`);
     }
   }
 
