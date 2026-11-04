@@ -40,12 +40,12 @@ const DEFAULT_PIPELINE = defaults.pipeline;
 export function validateConfig(raw, source = 'config', file) {
   const fail = (message) => configError(message, undefined, file);
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
-    throw configError(`Config at ${source} must be a JSON object`);
+    throw fail(`Config at ${source} must be a JSON object`);
   }
 
   for (const key of REQUIRED_KEYS) {
     if (!(key in raw)) {
-      throw configError(`Missing required config key: ${key}`);
+      throw fail(`Missing required config key: ${key}`);
     }
   }
 
