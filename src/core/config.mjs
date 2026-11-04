@@ -49,11 +49,22 @@ export function validateConfig(raw, source = 'config', file) {
     }
   }
 
-  assertNonEmptyString(raw.projectName, 'config.projectName');
-  assertNonEmptyString(raw.contentDir, 'config.contentDir');
-  assertNonEmptyString(raw.archiveFileName, 'config.archiveFileName');
+  const assertNonEmpty = (value, label) => {
+    if (typeof value !== 'string' || value.trim() === '') {
+      throw fail(`${label} must be a non-empty string`);
+    }
+  };
+  const assertPosInt = (value, label) => {
+    if (!Number.isSafeInteger(value) || value <= 0) {
+      throw fail(`${label} must be a positive safe integer`);
+    }
+  };
+
+  assertNonEmpty(raw.projectName, 'config.projectName');
+  assertNonEmpty(raw.contentDir, 'config.contentDir');
+  assertNonEmpty(raw.archiveFileName, 'config.archiveFileName');
   if (typeof raw.markdownExtension !== 'string' || !raw.markdownExtension.startsWith('.') || raw.markdownExtension.length === 1) {
-    throw configError('config.markdownExtension must start with "." and include an extension');
+    throw fail('config.markdownExtension must start with "." and include an extension');
   }
   assertPositiveInt(raw.maxContentBytes, 'config.maxContentBytes');
 
