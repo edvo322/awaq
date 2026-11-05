@@ -104,12 +104,37 @@ export class ContentError extends Error {
     const location = formatLocation(options);
     super(location ? `${location}: ${message}` : message, options.cause === undefined ? undefined : { cause: options.cause });
     this.name = 'ContentError';
-    this.code = code;
+    this.code = typeof code === 'string' && code !== '' ? code : ERROR_CODES.UNKNOWN_ERROR;
     this.file = options.file;
     this.line = options.line;
     this.column = options.column;
     this.field = options.field;
     this.details = options.details;
+  }
+
+  /**
+   * Return a structured diagnostic object suitable for JSON output or logging.
+   * @returns {{name: string, code: string, message: string, file?: string, line?: number, column?: number, field?: string, details?: unknown[]}}
+   */
+  toJSON() {
+    const result = { name: this.name, code: this.code, message: this.message };
+    for (const key of ['file', 'line', 'column', 'field', 'details']) {
+      if (this[key] !== undefined) result[key] = this[key];
+    }
+    return result;
+  }
+
+  /**
+   * Create a copy enriched with additional diagnostic context, keeping the original code and cause.
+   * @param {{file?: string, line?: number, column?: number, field?: string}} context
+   * @returns {ContentError}
+   */
+  withContext(context = {}) {
+    return new ContentError(this.code, stripLocation(this.message), {
+      ...context,
+      ...this,
+      cause: this.cause,
+    });
   }
 }
 
