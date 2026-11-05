@@ -2,7 +2,9 @@
 import { pathToFileURL } from 'node:url';
 import { inspectArchive, listContentFiles } from '../core/archive.mjs';
 import { loadConfig } from '../core/config.mjs';
+import { ContentError, ERROR_CODES, EXIT_CODES, formatError, normalizeError } from '../core/errors.mjs';
 import { getDefaultConfig, resolveConfig } from '../public-api/index.mjs';
+import { createLogger, formatWarning } from '../utils/logger/index.mjs';
 
 const USAGE = `awaq-content-baseline
 
