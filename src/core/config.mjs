@@ -153,10 +153,14 @@ export async function loadConfig(configPath = defaultConfigPath) {
   try {
     parsed = JSON.parse(raw);
   } catch (error) {
-    throw new Error(`Invalid JSON in config at ${configPath}: ${error.message}`, { cause: error });
+    throw new ContentError(
+      ERROR_CODES.INVALID_CONFIG_JSON,
+      `Invalid JSON in config at ${configPath}: ${error.message}`,
+      { file: configPath, cause: error },
+    );
   }
 
-  const validated = validateConfig(parsed, configPath);
+  const validated = validateConfig(parsed, configPath, configPath);
   return {
     ...validated,
     contentDir: path.resolve(projectRoot, validated.contentDir),
