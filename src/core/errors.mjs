@@ -139,13 +139,45 @@ export class ContentError extends Error {
 }
 
 /**
- * Format a file/line/column location prefix for diagnostic messages.
- * @param {{file?: string, line?: number, column?: number}} location
+ * Remove a leading formatted location prefix from a message.
+ * @param {string} message
  * @returns {string}
  */
-export function formatLocation(location = {}) {
-  if (typeof location.file !== 'string' || location.file === '') {
-    return '';
+function stripLocation(message) {
+  return typeof message === 'string' ? message.replace(/^[^:]+:\d+(?::\d+)?: /, '') : String(message);
+}
+
+/**
+ * @param {unknown} value
+ * @returns {value is ContentError}
+ */
+export function isContentError(value) {
+  return value instanceof ContentError;
+}
+
+/**
+ * Map Node.js filesystem error codes to stable project error codes.
+ * @param {string | undefined} nodeCode
+ * @returns {string}
+ */
+export function codeFromSystemError(nodeCode) {
+  switch (nodeCode) {
+    case 'ENOENT':
+    case 'ENOTDIR':
+      return ERROR_CODES.SOURCE_NOT_FOUND;
+    case 'EACCES':
+    case 'EPERM':
+      return ERROR_CODES.PERMISSION_DENIED;
+    case 'EISDIR':
+      return ERROR_CODES.SOURCE_NOT_FILE;
+    case 'ENOSPC':
+    case 'EMFILE':
+    case 'ENFILE':
+    case 'ELOOP':
+    case 'ENAMETOOLONG':
+      return ERROR_CODES.IO_ERROR;
+    default:
+      return ERROR_CODES.IO_ERROR;
   }
   const line = Number.isSafeInteger(location.line) && location.line > 0 ? `:${location.line}` : '';
   const column = Number.isSafeInteger(location.column) && location.column > 0 ? `:${location.column}` : '';
