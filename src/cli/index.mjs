@@ -42,14 +42,14 @@ export function parseArgs(argv) {
     if (token === '--config') {
       const value = argv[i + 1];
       if (!value || value.startsWith('--')) {
-        throw new Error('--config requires a file path');
+        throw cliError(ERROR_CODES.INVALID_OPTION, '--config requires a file path');
       }
       configPath = value;
       i += 1;
     } else if (token.startsWith('--config=')) {
       const value = token.slice('--config='.length);
       if (value === '') {
-        throw new Error('--config requires a file path');
+        throw cliError(ERROR_CODES.INVALID_OPTION, '--config requires a file path');
       }
       configPath = value;
     } else if (token === '--help' || token === '-h') {
