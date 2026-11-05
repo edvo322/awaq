@@ -19,6 +19,12 @@ Commands:
   defaults    Print the effective default configuration as JSON
 `;
 
+const KNOWN_COMMANDS = Object.freeze(['inventory', 'verify', 'root', 'defaults']);
+
+function cliError(code, message) {
+  return new ContentError(code, message);
+}
+
 /**
  * Parse CLI arguments into a command and options.
  * @param {string[]} argv
@@ -26,7 +32,7 @@ Commands:
  */
 export function parseArgs(argv) {
   if (!Array.isArray(argv)) {
-    throw new TypeError('argv must be an array');
+    throw cliError(ERROR_CODES.INVALID_OPTION, 'argv must be an array');
   }
   let command = getDefaultConfig().cli.defaultCommand;
   let configPath;
