@@ -88,10 +88,10 @@ export function validateConfig(raw, source = 'config', file) {
   }
 
   if (raw.cli !== undefined && (raw.cli === null || typeof raw.cli !== 'object' || Array.isArray(raw.cli))) {
-    throw configError('config.cli must be an object');
+    throw fail('config.cli must be an object');
   }
   const cli = { ...defaults.cli, ...(raw.cli ?? {}) };
-  assertNonEmptyString(cli.defaultCommand, 'config.cli.defaultCommand');
+  assertNonEmpty(cli.defaultCommand, 'config.cli.defaultCommand');
 
   return {
     ...raw,
