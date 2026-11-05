@@ -134,14 +134,19 @@ export function resolveConfig(overrides = {}) {
  */
 export async function loadConfig(configPath = defaultConfigPath) {
   if (typeof configPath !== 'string' || configPath.trim() === '') {
-    throw new TypeError('configPath must be a non-empty string');
+    throw new ContentError(ERROR_CODES.INVALID_OPTION, 'configPath must be a non-empty string');
   }
 
   let raw;
   try {
     raw = await readFileAsync(configPath, 'utf8');
   } catch (error) {
-    throw new Error(`Unable to read config at ${configPath}: ${error.message}`, { cause: error });
+    const normalized = normalizeError(error, { file: configPath });
+    throw new ContentError(
+      normalized.code === ERROR_CODES.SOURCE_NOT_FOUND ? ERROR_CODES.CONFIG_NOT_FOUND : normalized.code,
+      `Unable to read config at ${configPath}: ${error.message}`,
+      { file: configPath, cause: error },
+    );
   }
 
   let parsed;
