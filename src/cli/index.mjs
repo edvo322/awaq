@@ -55,11 +55,11 @@ export function parseArgs(argv) {
     } else if (token === '--help' || token === '-h') {
       command = 'help';
     } else if (token.startsWith('-')) {
-      throw new Error(`Unknown option: ${token}`);
+      throw cliError(ERROR_CODES.INVALID_OPTION, `Unknown option: ${token}`);
     } else if (command === 'help') {
       command = token;
     } else {
-      throw new Error(`Unexpected argument: ${token}`);
+      throw cliError(ERROR_CODES.INVALID_OPTION, `Unexpected argument: ${token}`);
     }
   }
 
