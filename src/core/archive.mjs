@@ -13,7 +13,17 @@ export async function listContentFiles(config) {
   const refs = await listSources(config);
   const results = [];
   for (const ref of refs) {
-    const buffer = await readFile(ref.path);
+    let buffer;
+    try {
+      buffer = await readFile(ref.path);
+    } catch (error) {
+      const normalized = normalizeError(error, { file: ref.path });
+      throw new ContentError(
+        normalized.code,
+        `Unable to read ${ref.name}: ${error.message}`,
+        { file: ref.path, cause: error },
+      );
+    }
     results.push({
       name: ref.name,
       path: ref.path,
