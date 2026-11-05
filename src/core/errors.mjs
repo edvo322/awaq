@@ -179,28 +179,50 @@ export function codeFromSystemError(nodeCode) {
     default:
       return ERROR_CODES.IO_ERROR;
   }
-  const line = Number.isSafeInteger(location.line) && location.line > 0 ? `:${location.line}` : '';
-  const column = Number.isSafeInteger(location.column) && location.column > 0 ? `:${location.column}` : '';
-  return `${location.file}${line}${column}`;
 }
 
-export const ERROR_CODES = Object.freeze({
-  INVALID_CONFIG: 'INVALID_CONFIG',
-  INVALID_OPTION: 'INVALID_OPTION',
-  INVALID_DOCUMENT: 'INVALID_DOCUMENT',
-  INVALID_FORMAT: 'INVALID_FORMAT',
-  INVALID_ENCODING: 'INVALID_ENCODING',
-  INVALID_FILENAME: 'INVALID_FILENAME',
-  INVALID_PATH: 'INVALID_PATH',
-  INVALID_FRONTMATTER: 'INVALID_FRONTMATTER',
-  MISSING_REQUIRED_FIELD: 'MISSING_REQUIRED_FIELD',
-  INVALID_FIELD: 'INVALID_FIELD',
-  INVALID_DATE_FORMAT: 'INVALID_DATE_FORMAT',
-  INVALID_HEADING_LEVEL: 'INVALID_HEADING_LEVEL',
-  INVALID_LINK: 'INVALID_LINK',
-  INVALID_CONTENT_STRUCTURE: 'INVALID_CONTENT_STRUCTURE',
-  SOURCE_NOT_FOUND: 'SOURCE_NOT_FOUND',
-  SOURCE_NOT_FILE: 'SOURCE_NOT_FILE',
-  SOURCE_EMPTY: 'SOURCE_EMPTY',
-  SOURCE_TOO_LARGE: 'SOURCE_TOO_LARGE',
-});
+/**
+ * Convert any thrown value into a ContentError without losing diagnostic context.
+ * @param {unknown} error
+ * @param {{file?: string, line?: number, column?: number, field?: string, code?: string}} [context]
+ * @returns {ContentError}
+ */
+export function normalizeError(error, context = {}) {
+  if (isContentError(error)) {
+    return context.file || context.line || context.column || context.field
+      ? error.withContext(context)
+      : error;
+  }
+  if (error instanceof Error) {
+    const systemCode = typeof error.code === 'string' ? error.code : undefined;
+    const code = context.code ?? (systemCode ? codeFromSystemError(systemCode) : ERROR_CODES.UNKNOWN_ERROR);
+    return new ContentError(code, error.message, {
+      ...context,
+      cause: error,
+    });
+  }
+  return new ContentError(context.code ?? ERROR_CODES.UNKNOWN_ERROR, String(error), context);
+}
+
+/**
+ * Format an error as a consistent single-line diagnostic: `[CODE] file:line:column: message`.
+ * @param {unknown} error
+ * @returns {string}
+ */
+export function formatError(error) {
+  const normalized = normalizeError(error);
+  const message = stripLocation(normalized.message);
+  const location = formatLocation(normalized);
+  const suffix = normalized.field ? ` [field: ${normalized.field}]` : '';
+  return `[${normalized.code}] ${location ? `${location}: ` : ''}${message}${suffix}`;
+}
+
+/**
+ * Resolve the process exit code for a given error.
+ * @param {unknown} error
+ * @returns {number}
+ */
+export function exitCodeForError(error) {
+  const normalized = normalizeError(error);
+  return ERROR_EXIT_CODES[normalized.code] ?? EXIT_CODES.FAILURE;
+}
