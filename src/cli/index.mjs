@@ -82,15 +82,16 @@ export async function run(argv, io = {}) {
       logger.info(USAGE.trimEnd());
       return EXIT_CODES.SUCCESS;
     }
-    if (!['inventory', 'verify', 'root', 'defaults'].includes(command)) {
-      stderr(`Unknown command: ${command}\n\n${USAGE.trimEnd()}`);
-      return 1;
+    if (!KNOWN_COMMANDS.includes(command)) {
+      logger.error(cliError(ERROR_CODES.INVALID_OPTION, `Unknown command: ${command}`));
+      logger.info(USAGE.trimEnd());
+      return EXIT_CODES.FAILURE;
     }
 
     const config = await loadConfig(configPath);
     if (command === 'root') {
-      stdout(config.projectRoot);
-      return 0;
+      logger.info(config.projectRoot);
+      return EXIT_CODES.SUCCESS;
     }
     if (command === 'defaults') {
       const effective = resolveConfig(config);
