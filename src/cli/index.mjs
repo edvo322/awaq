@@ -73,14 +73,14 @@ export function parseArgs(argv) {
  * @returns {Promise<number>}
  */
 export async function run(argv, io = {}) {
-  const stdout = io.stdout ?? ((text) => process.stdout.write(`${text}\n`));
+  const logger = createLogger(io);
   const stderr = io.stderr ?? ((text) => process.stderr.write(`${text}\n`));
 
   try {
     const { command, configPath } = parseArgs(argv);
     if (command === 'help') {
-      stdout(USAGE.trimEnd());
-      return 0;
+      logger.info(USAGE.trimEnd());
+      return EXIT_CODES.SUCCESS;
     }
     if (!['inventory', 'verify', 'root', 'defaults'].includes(command)) {
       stderr(`Unknown command: ${command}\n\n${USAGE.trimEnd()}`);
