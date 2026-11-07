@@ -113,7 +113,9 @@ export async function run(argv, io = {}) {
         logger.info(`${file.name}\t${file.bytes} bytes\tsha256:${file.sha256}`);
       }
       if (files.length === 0) {
-        stderr('No markdown documents found in content directory.');
+        stderr(formatWarning(
+          `No markdown documents found in content directory: ${config.contentDir}`,
+        ));
       }
       return files.length === 0 ? 1 : 0;
     }
