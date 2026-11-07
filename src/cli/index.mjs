@@ -132,3 +132,5 @@ const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(pro
 if (invokedDirectly) {
   process.exitCode = await run(process.argv.slice(2));
 }
+
+export { formatError };
