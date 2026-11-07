@@ -117,7 +117,7 @@ export async function run(argv, io = {}) {
           `No markdown documents found in content directory: ${config.contentDir}`,
         ));
       }
-      return files.length === 0 ? 1 : 0;
+      return files.length === 0 ? EXIT_CODES.FAILURE : EXIT_CODES.SUCCESS;
     }
 
     const archive = await inspectArchive(config);
