@@ -105,7 +105,7 @@ export async function run(argv, io = {}) {
         pipeline: effective.pipeline,
         cli: effective.cli,
       }, null, 2));
-      return 0;
+      return EXIT_CODES.SUCCESS;
     }
     if (command === 'inventory') {
       const files = await listContentFiles(config);
