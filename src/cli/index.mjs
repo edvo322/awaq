@@ -110,7 +110,7 @@ export async function run(argv, io = {}) {
     if (command === 'inventory') {
       const files = await listContentFiles(config);
       for (const file of files) {
-        stdout(`${file.name}\t${file.bytes} bytes\tsha256:${file.sha256}`);
+        logger.info(`${file.name}\t${file.bytes} bytes\tsha256:${file.sha256}`);
       }
       if (files.length === 0) {
         stderr('No markdown documents found in content directory.');
