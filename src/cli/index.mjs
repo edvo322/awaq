@@ -95,7 +95,7 @@ export async function run(argv, io = {}) {
     }
     if (command === 'defaults') {
       const effective = resolveConfig(config);
-      stdout(JSON.stringify({
+      logger.info(JSON.stringify({
         projectName: effective.projectName,
         version: effective.version,
         contentDir: effective.contentDir,
