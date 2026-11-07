@@ -124,8 +124,7 @@ export async function run(argv, io = {}) {
     logger.info(`OK ${archive.name} (${archive.bytes} bytes, sha256:${archive.sha256})`);
     return EXIT_CODES.SUCCESS;
   } catch (error) {
-    stderr(`Error: ${error.message}`);
-    return 1;
+    return logger.error(normalizeError(error));
   }
 }
 
