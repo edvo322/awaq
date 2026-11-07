@@ -121,8 +121,8 @@ export async function run(argv, io = {}) {
     }
 
     const archive = await inspectArchive(config);
-    stdout(`OK ${archive.name} (${archive.bytes} bytes, sha256:${archive.sha256})`);
-    return 0;
+    logger.info(`OK ${archive.name} (${archive.bytes} bytes, sha256:${archive.sha256})`);
+    return EXIT_CODES.SUCCESS;
   } catch (error) {
     stderr(`Error: ${error.message}`);
     return 1;
