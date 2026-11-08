@@ -68,6 +68,7 @@ export async function loadSource(source, config = {}, options = {}) {
   try {
     info = await stat(filePath);
   } catch (error) {
+    const normalized = normalizeError(error, { file: filePath });
     throw new ContentError(
       ERROR_CODES.SOURCE_NOT_FOUND,
       `${label} not found at ${filePath}: ${error.message}`,
