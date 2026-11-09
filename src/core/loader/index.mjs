@@ -70,7 +70,7 @@ export async function loadSource(source, config = {}, options = {}) {
   } catch (error) {
     const normalized = normalizeError(error, { file: filePath });
     throw new ContentError(
-      ERROR_CODES.SOURCE_NOT_FOUND,
+      normalized.code,
       `${label} not found at ${filePath}: ${error.message}`,
       { cause: error },
     );
