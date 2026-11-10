@@ -76,7 +76,9 @@ export async function loadSource(source, config = {}, options = {}) {
     );
   }
   if (!info.isFile()) {
-    throw new ContentError(ERROR_CODES.SOURCE_NOT_FILE, `${label} path is not a regular file: ${filePath}`);
+    throw new ContentError(ERROR_CODES.SOURCE_NOT_FILE, `${label} path is not a regular file: ${filePath}`, {
+      file: filePath,
+    });
   }
   if (info.size === 0 && !options.allowEmpty) {
     throw new ContentError(ERROR_CODES.SOURCE_EMPTY, `${label} is empty: ${filePath}`);
