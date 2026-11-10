@@ -116,14 +116,7 @@ export async function loadSource(source, config = {}, options = {}) {
         allowBom: config.contentSchema.allowBom,
       });
     } catch (error) {
-      if (error instanceof ContentError && error.code === ERROR_CODES.INVALID_ENCODING) {
-        throw new ContentError(
-          ERROR_CODES.INVALID_ENCODING,
-          `${label} encoding check failed: ${error.message}`,
-          { file: filePath, line: error.line, cause: error },
-        );
-      }
-      throw error;
+      throw normalizeError(error, { file: filePath });
     }
   } else {
     try {
