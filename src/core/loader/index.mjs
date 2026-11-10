@@ -104,7 +104,7 @@ export async function loadSource(source, config = {}, options = {}) {
     );
   }
   if (buffer.length === 0 && !options.allowEmpty) {
-    throw new ContentError(ERROR_CODES.SOURCE_EMPTY, `${label} is empty: ${filePath}`);
+    throw new ContentError(ERROR_CODES.SOURCE_EMPTY, `${label} is empty: ${filePath}`, { file: filePath });
   }
 
   let text;
