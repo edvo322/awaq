@@ -96,9 +96,12 @@ export async function loadSource(source, config = {}, options = {}) {
   try {
     buffer = await readFile(filePath);
   } catch (error) {
-    throw new ContentError(ERROR_CODES.SOURCE_NOT_FOUND, `Unable to read ${label.toLowerCase()} at ${filePath}: ${error.message}`, {
-      cause: error,
-    });
+    const normalized = normalizeError(error, { file: filePath });
+    throw new ContentError(
+      normalized.code,
+      `Unable to read ${label.toLowerCase()} at ${filePath}: ${error.message}`,
+      { file: filePath, cause: error },
+    );
   }
   if (buffer.length === 0 && !options.allowEmpty) {
     throw new ContentError(ERROR_CODES.SOURCE_EMPTY, `${label} is empty: ${filePath}`);
