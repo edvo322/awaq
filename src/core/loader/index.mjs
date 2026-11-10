@@ -72,7 +72,7 @@ export async function loadSource(source, config = {}, options = {}) {
     throw new ContentError(
       normalized.code,
       `${label} not found at ${filePath}: ${error.message}`,
-      { cause: error },
+      { file: filePath, cause: error },
     );
   }
   if (!info.isFile()) {
