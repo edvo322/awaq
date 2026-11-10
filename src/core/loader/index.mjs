@@ -88,6 +88,7 @@ export async function loadSource(source, config = {}, options = {}) {
     throw new ContentError(
       ERROR_CODES.SOURCE_TOO_LARGE,
       `${label} exceeds maxContentBytes (${maxBytes}): ${info.size}`,
+      { file: filePath, details: [info.size, maxBytes] },
     );
   }
 
