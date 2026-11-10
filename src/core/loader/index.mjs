@@ -81,7 +81,7 @@ export async function loadSource(source, config = {}, options = {}) {
     });
   }
   if (info.size === 0 && !options.allowEmpty) {
-    throw new ContentError(ERROR_CODES.SOURCE_EMPTY, `${label} is empty: ${filePath}`);
+    throw new ContentError(ERROR_CODES.SOURCE_EMPTY, `${label} is empty: ${filePath}`, { file: filePath });
   }
   const maxBytes = config.maxContentBytes;
   if (Number.isSafeInteger(maxBytes) && maxBytes > 0 && info.size > maxBytes) {
