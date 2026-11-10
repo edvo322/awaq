@@ -122,7 +122,7 @@ export async function loadSource(source, config = {}, options = {}) {
     try {
       text = utf8Decoder.decode(buffer);
     } catch (error) {
-      throw new ContentError(ERROR_CODES.INVALID_DOCUMENT, `${label} is not valid UTF-8: ${filePath}`, {
+      throw new ContentError(ERROR_CODES.INVALID_ENCODING, `${label} is not valid UTF-8: ${filePath}`, {
         file: filePath,
         cause: error,
       });
