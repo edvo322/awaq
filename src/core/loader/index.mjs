@@ -157,6 +157,7 @@ export async function listSources(config) {
   try {
     entries = await readdir(contentDir, { withFileTypes: true });
   } catch (error) {
+    const normalized = normalizeError(error, { file: contentDir });
     throw new ContentError(
       ERROR_CODES.SOURCE_NOT_FOUND,
       `Unable to read content directory ${contentDir}: ${error.message}`,
