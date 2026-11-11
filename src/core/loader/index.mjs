@@ -159,7 +159,7 @@ export async function listSources(config) {
   } catch (error) {
     const normalized = normalizeError(error, { file: contentDir });
     throw new ContentError(
-      ERROR_CODES.SOURCE_NOT_FOUND,
+      normalized.code,
       `Unable to read content directory ${contentDir}: ${error.message}`,
       { cause: error },
     );
