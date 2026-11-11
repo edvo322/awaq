@@ -7,6 +7,9 @@
   "maxContentBytes": 10485760,
   "pipeline": {
     "defaultFormat": "text",
+    "indexSortBy": "name",
+    "indexOrder": "asc",
+    "indexGroupBy": "none",
     "maxTitleLength": 120,
     "maxBodyChars": 200000,
     "stripHtml": true,
