@@ -112,8 +112,6 @@ export function validateConfig(raw, source = 'config', file) {
   };
 }
 
-const SUPPORTED_FORMATS = ['text', 'json', 'markdown'];
-
 /**
  * Resolve a config object against packaged defaults and the project root.
  * @param {object} [overrides]
