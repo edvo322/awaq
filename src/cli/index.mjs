@@ -9,7 +9,7 @@ import { createLogger, formatWarning } from '../utils/logger/index.mjs';
 const USAGE = `awaq-content-baseline
 
 Usage:
-  node src/cli/index.mjs [command] [--config <path>]
+  node src/cli/index.mjs [command] [options]
 
 Commands:
   help        Show this help message (default)
