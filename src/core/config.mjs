@@ -3,6 +3,8 @@ import { readFile as readFileAsync } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { ContentError, ERROR_CODES, normalizeError } from './errors.mjs';
+import { GROUP_FIELDS, SORT_FIELDS, SORT_ORDERS } from './indexer/index.mjs';
+import { SUPPORTED_FORMATS } from './renderer/index.mjs';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const defaultConfigPath = path.join(projectRoot, 'config', 'defaults.json');
