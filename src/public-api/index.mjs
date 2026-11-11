@@ -1,5 +1,15 @@
 import { loadConfig, resolveConfig, getDefaultConfig, validateConfig, defaultConfigPath, projectRoot } from '../core/config.mjs';
-import { ContentError, ERROR_CODES } from '../core/errors.mjs';
+import {
+  ContentError,
+  ERROR_CODES,
+  ERROR_CATEGORIES,
+  EXIT_CODES,
+  codeFromSystemError,
+  exitCodeForError,
+  formatError,
+  isContentError,
+  normalizeError,
+} from '../core/errors.mjs';
 import { loadSource, loadSources, listSources, resolveSourcePath, sha256 } from '../core/loader/index.mjs';
 import { parseDocument, parseMetadata, splitFrontmatter, extractTitle, extractLinks } from '../core/parser/index.mjs';
 import { normalizeDocument, normalizeText, applyNormalization, toHalfWidth, stripHtml } from '../core/normalizer/index.mjs';
