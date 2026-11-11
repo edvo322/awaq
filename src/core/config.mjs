@@ -81,6 +81,15 @@ export function validateConfig(raw, source = 'config', file) {
   if (!SUPPORTED_FORMATS.includes(pipeline.defaultFormat)) {
     throw fail(`config.pipeline.defaultFormat must be one of: ${SUPPORTED_FORMATS.join(', ')}`);
   }
+  if (!SORT_FIELDS.includes(pipeline.indexSortBy)) {
+    throw fail(`config.pipeline.indexSortBy must be one of: ${SORT_FIELDS.join(', ')}`);
+  }
+  if (!SORT_ORDERS.includes(pipeline.indexOrder)) {
+    throw fail(`config.pipeline.indexOrder must be one of: ${SORT_ORDERS.join(', ')}`);
+  }
+  if (!GROUP_FIELDS.includes(pipeline.indexGroupBy)) {
+    throw fail(`config.pipeline.indexGroupBy must be one of: ${GROUP_FIELDS.join(', ')}`);
+  }
   assertPosInt(pipeline.maxTitleLength, 'config.pipeline.maxTitleLength');
   assertPosInt(pipeline.maxBodyChars, 'config.pipeline.maxBodyChars');
   for (const flag of ['stripHtml', 'normalizeFullWidth', 'collapseBlankLines']) {
