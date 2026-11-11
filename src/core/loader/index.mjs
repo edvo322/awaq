@@ -161,7 +161,7 @@ export async function listSources(config) {
     throw new ContentError(
       normalized.code,
       `Unable to read content directory ${contentDir}: ${error.message}`,
-      { cause: error },
+      { file: contentDir, cause: error },
     );
   }
 
