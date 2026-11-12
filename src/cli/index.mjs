@@ -17,6 +17,21 @@ Commands:
   verify      Verify the archived baseline document integrity and metadata
   root        Print the resolved project root
   defaults    Print the effective default configuration as JSON
+  index       Generate a sorted Markdown index (or JSON with --json)
+  summary     Generate a directory summary of all content documents
+  check       Check links and internal references across all documents
+  batch       Render all documents as a single combined output
+
+Options:
+  --config <path>       Load a custom config file (also --config=<path>)
+  --format <format>     Output format: text, json, markdown, index, summary
+  --sort-by <field>     Index sort field: name, title, bytes, date
+  --order <order>       Index sort order: asc, desc
+  --group-by <field>    Index grouping: none, date
+  --title <text>        Title for generated index/summary output
+  --json                Emit machine-readable JSON for index/summary
+  --include-metadata    Include frontmatter, links and stats in JSON output
+  -h, --help            Show this help message
 `;
 
 const KNOWN_COMMANDS = Object.freeze(['inventory', 'verify', 'root', 'defaults']);
