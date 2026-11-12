@@ -73,7 +73,19 @@ export function parseArgs(argv) {
     if (token === '--help' || token === '-h') {
       command = 'help';
     } else if (token.startsWith('-')) {
-      throw cliError(ERROR_CODES.INVALID_OPTION, `Unknown option: ${token}`);
+      const [flag, inlineValue] = token.split(/=(.*)/s);
+      if (VALUE_OPTIONS[flag]) {
+        const value = inlineValue ?? argv[i + 1];
+        if (value === undefined || value === '' || value.startsWith('--')) {
+          throw cliError(ERROR_CODES.INVALID_OPTION, `${flag} requires a value`);
+        }
+        options[VALUE_OPTIONS[flag]] = value;
+        if (inlineValue === undefined) i += 1;
+      } else if (FLAG_OPTIONS[flag] && inlineValue === undefined) {
+        options[FLAG_OPTIONS[flag]] = true;
+      } else {
+        throw cliError(ERROR_CODES.INVALID_OPTION, `Unknown option: ${token}`);
+      }
     } else if (command === 'help') {
       command = token;
     } else {
