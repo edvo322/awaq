@@ -132,7 +132,7 @@ export async function run(argv, io = {}) {
       return EXIT_CODES.FAILURE;
     }
 
-    const config = await loadConfig(configPath);
+    const config = await loadConfig(args.configPath);
     if (command === 'root') {
       logger.info(config.projectRoot);
       return EXIT_CODES.SUCCESS;
