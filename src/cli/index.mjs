@@ -66,7 +66,7 @@ export function parseArgs(argv) {
     throw cliError(ERROR_CODES.INVALID_OPTION, 'argv must be an array');
   }
   let command = getDefaultConfig().cli.defaultCommand;
-  let configPath;
+  const options = {};
 
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
