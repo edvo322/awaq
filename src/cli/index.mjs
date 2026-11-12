@@ -93,7 +93,20 @@ export function parseArgs(argv) {
     }
   }
 
-  return configPath === undefined ? { command } : { command, configPath };
+  return { command, ...options };
+}
+
+function formatLinkReport(report) {
+  const lines = [
+    `Checked ${report.documentCount} document(s), ${report.linkCount} link(s):`,
+    `  external: ${report.external.length}`,
+    `  internal: ${report.internal.length}`,
+    `  issues: ${report.issues.length}`,
+  ];
+  for (const issue of report.issues) {
+    lines.push(`[${issue.code}] ${issue.file}:${issue.line}:${issue.column}: ${issue.message}`);
+  }
+  return lines.join('\n');
 }
 
 /**
