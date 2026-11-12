@@ -163,6 +163,39 @@ export async function run(argv, io = {}) {
       }
       return files.length === 0 ? EXIT_CODES.FAILURE : EXIT_CODES.SUCCESS;
     }
+    if (command === 'verify') {
+      const archive = await inspectArchive(config);
+      logger.info(`OK ${archive.name} (${archive.bytes} bytes, sha256:${archive.sha256})`);
+      return EXIT_CODES.SUCCESS;
+    }
+
+    const pipeline = await createContentPipeline(config);
+
+    if (command === 'check') {
+      const report = await pipeline.checkLinks();
+      logger.info(formatLinkReport(report));
+      return report.ok ? EXIT_CODES.SUCCESS : EXIT_CODES.FAILURE;
+    }
+
+    const batchOpts = {
+      format: args.format,
+      includeMetadata: args.includeMetadata,
+      title: args.title,
+      sortBy: args.sortBy,
+      order: args.order,
+      groupBy: args.groupBy,
+      json: args.json,
+    };
+    if (command === 'index') {
+      batchOpts.format = args.json ? 'index' : (args.format ?? 'index');
+      batchOpts.renderAll = true;
+    } else if (command === 'summary') {
+      batchOpts.format = args.json ? 'summary' : (args.format ?? 'summary');
+      batchOpts.renderAll = true;
+    } else if (command === 'batch') {
+      batchOpts.format = args.format ?? config.pipeline.defaultFormat;
+      batchOpts.renderAll = true;
+    }
 
     const archive = await inspectArchive(config);
     logger.info(`OK ${archive.name} (${archive.bytes} bytes, sha256:${archive.sha256})`);
