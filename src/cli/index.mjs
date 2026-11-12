@@ -59,7 +59,7 @@ function cliError(code, message) {
 /**
  * Parse CLI arguments into a command and options.
  * @param {string[]} argv
- * @returns {{command: string, configPath?: string}}
+ * @returns {{command: string, configPath?: string, format?: string, sortBy?: string, order?: string, groupBy?: string, title?: string, json?: boolean, includeMetadata?: boolean}}
  */
 export function parseArgs(argv) {
   if (!Array.isArray(argv)) {
