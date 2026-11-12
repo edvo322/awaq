@@ -120,7 +120,8 @@ export async function run(argv, io = {}) {
   const stderr = io.stderr ?? ((text) => process.stderr.write(`${text}\n`));
 
   try {
-    const { command, configPath } = parseArgs(argv);
+    const args = parseArgs(argv);
+    const { command } = args;
     if (command === 'help') {
       logger.info(USAGE.trimEnd());
       return EXIT_CODES.SUCCESS;
