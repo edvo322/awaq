@@ -34,7 +34,23 @@ Options:
   -h, --help            Show this help message
 `;
 
-const KNOWN_COMMANDS = Object.freeze(['inventory', 'verify', 'root', 'defaults']);
+const KNOWN_COMMANDS = Object.freeze([
+  'inventory', 'verify', 'root', 'defaults', 'index', 'summary', 'check', 'batch',
+]);
+
+const VALUE_OPTIONS = Object.freeze({
+  '--config': 'configPath',
+  '--format': 'format',
+  '--sort-by': 'sortBy',
+  '--order': 'order',
+  '--group-by': 'groupBy',
+  '--title': 'title',
+});
+
+const FLAG_OPTIONS = Object.freeze({
+  '--json': 'json',
+  '--include-metadata': 'includeMetadata',
+});
 
 function cliError(code, message) {
   return new ContentError(code, message);
