@@ -197,8 +197,11 @@ export async function run(argv, io = {}) {
       batchOpts.renderAll = true;
     }
 
-    const archive = await inspectArchive(config);
-    logger.info(`OK ${archive.name} (${archive.bytes} bytes, sha256:${archive.sha256})`);
+    const bundle = await pipeline.processBatch(undefined, batchOpts);
+    logger.info(bundle.output);
+    if (bundle.linkReport.issues.length > 0) {
+      stderr(formatWarning(`${bundle.linkReport.issues.length} link issue(s) detected; run "check" for details`));
+    }
     return EXIT_CODES.SUCCESS;
   } catch (error) {
     return logger.error(normalizeError(error));
