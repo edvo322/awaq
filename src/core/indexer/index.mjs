@@ -72,3 +72,49 @@ function deriveTitle(entry) {
  * @param {number} position
  * @returns {object}
  */
+function toIndexEntry(entry, position) {
+  if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
+    throw new ContentError(
+      ERROR_CODES.INVALID_DOCUMENT,
+      `Index entry at position ${position} must be an object`,
+    );
+  }
+  const name = typeof entry.name === 'string' && entry.name.trim() !== ''
+    ? entry.name
+    : 'untitled.md';
+  const frontmatter = entry.frontmatter ?? entry.metadata?.frontmatter ?? {};
+  const date = typeof frontmatter.date === 'string' && frontmatter.date.trim() !== ''
+    ? frontmatter.date.trim()
+    : typeof frontmatter.updated === 'string' ? frontmatter.updated.trim() : '';
+  const body = typeof entry.body === 'string'
+    ? entry.body
+    : typeof entry.text === 'string' ? entry.text : '';
+  const links = Array.isArray(entry.links)
+    ? [...entry.links]
+    : Array.isArray(entry.metadata?.links) ? [...entry.metadata.links] : [];
+  const headings = Array.isArray(entry.metadata?.headings)
+    ? entry.metadata.headings.map((item) => (typeof item === 'string' ? item : item?.text)).filter(Boolean)
+    : [];
+  const bytes = Number.isSafeInteger(entry.bytes) && entry.bytes >= 0 ? entry.bytes : 0;
+  const chars = Number.isSafeInteger(entry.originalChars)
+    ? entry.originalChars
+    : Number.isSafeInteger(entry.metadata?.charCount) ? entry.metadata.charCount : body.length;
+
+  const record = {
+    name,
+    title: deriveTitle(entry),
+    date,
+    bytes,
+    chars,
+    sha256: typeof entry.sha256 === 'string' ? entry.sha256 : '',
+    headingCount: headings.length,
+    linkCount: links.length,
+    truncated: Boolean(entry.truncated),
+    hasFrontmatter: Object.keys(frontmatter).length > 0,
+  };
+  for (const key of ['path', 'encoding']) {
+    if (typeof entry[key] === 'string') record[key] = entry[key];
+  }
+  return record;
+}
+
