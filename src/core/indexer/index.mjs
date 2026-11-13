@@ -169,3 +169,44 @@ export function buildIndex(documents, options = {}) {
   }
   return index;
 }
+
+/**
+ * Summarize a directory of documents with aggregate counts and metadata coverage.
+ * @param {object[]} documents Loaded, parsed or normalized documents.
+ * @param {object} [options]
+ * @returns {{count: number, totalBytes: number, totalChars: number, truncatedCount: number, withFrontmatter: number, linkCount: number, uniqueLinkCount: number, earliestDate: string, latestDate: string, byExtension: Record<string, number>}}
+ */
+export function summarizeDirectory(documents, options = {}) {
+  const index = buildIndex(documents, options);
+  const links = new Set();
+  const byExtension = {};
+  const dates = [];
+  for (const entry of index.documents) {
+    const ext = entry.name.includes('.') ? `.${entry.name.split('.').pop()}` : '';
+    byExtension[ext] = (byExtension[ext] ?? 0) + 1;
+    if (entry.date !== '') dates.push(entry.date);
+  }
+  for (const document of documents) {
+    const values = Array.isArray(document?.links)
+      ? document.links
+      : Array.isArray(document?.metadata?.links) ? document.metadata.links : [];
+    for (const link of values) {
+      if (typeof link === 'string') links.add(link);
+    }
+  }
+  dates.sort();
+  return {
+    count: index.count,
+    totalBytes: index.totalBytes,
+    totalChars: index.totalChars,
+    truncatedCount: index.truncatedCount,
+    withFrontmatter: index.documents.filter((entry) => entry.hasFrontmatter).length,
+    linkCount: links.size,
+    uniqueLinkCount: links.size,
+    earliestDate: dates[0] ?? '',
+    latestDate: dates[dates.length - 1] ?? '',
+    byExtension,
+  };
+}
+
+export { DEFAULT_INDEX_OPTIONS };
