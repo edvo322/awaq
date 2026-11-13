@@ -118,3 +118,54 @@ function toIndexEntry(entry, position) {
   return record;
 }
 
+function compareEntries(a, b, sortBy, order) {
+  let diff = 0;
+  if (sortBy === 'bytes') {
+    diff = a.bytes - b.bytes;
+  } else {
+    const left = (a[sortBy] ?? '').toString();
+    const right = (b[sortBy] ?? '').toString();
+    diff = left.localeCompare(right, 'zh-Hans-CN');
+  }
+  if (diff === 0) {
+    diff = a.name.localeCompare(b.name, 'zh-Hans-CN');
+  }
+  return order === 'desc' ? -diff : diff;
+}
+
+/**
+ * Build a sorted, optionally grouped index from documents.
+ * @param {object[]} documents Loaded, parsed or normalized documents.
+ * @param {{sortBy?: string, order?: string, groupBy?: string}} [options]
+ * @returns {{count: number, totalBytes: number, totalChars: number, truncatedCount: number, sortBy: string, order: string, groupBy: string, documents: object[], groups?: Record<string, object[]>}}
+ */
+export function buildIndex(documents, options = {}) {
+  if (!Array.isArray(documents)) {
+    throw new ContentError(ERROR_CODES.INVALID_DOCUMENT, 'buildIndex requires an array of documents');
+  }
+  const { sortBy, order, groupBy } = resolveIndexOptions(options);
+  const entries = documents
+    .map((entry, position) => toIndexEntry(entry, position))
+    .sort((a, b) => compareEntries(a, b, sortBy, order));
+
+  const index = {
+    count: entries.length,
+    totalBytes: entries.reduce((sum, entry) => sum + entry.bytes, 0),
+    totalChars: entries.reduce((sum, entry) => sum + entry.chars, 0),
+    truncatedCount: entries.filter((entry) => entry.truncated).length,
+    sortBy,
+    order,
+    groupBy,
+    documents: entries,
+  };
+  if (groupBy !== 'none') {
+    const groups = {};
+    for (const entry of entries) {
+      const key = entry[groupBy] === '' ? 'undated' : entry[groupBy];
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(entry);
+    }
+    index.groups = groups;
+  }
+  return index;
+}
