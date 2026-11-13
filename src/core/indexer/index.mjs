@@ -37,3 +37,38 @@ export function resolveIndexOptions(options = {}) {
   }
   return settings;
 }
+
+/**
+ * Derive a stable title from a loaded, parsed or normalized document.
+ * @param {object} entry
+ * @returns {string}
+ */
+function deriveTitle(entry) {
+  const frontmatter = entry.frontmatter ?? entry.metadata?.frontmatter ?? {};
+  const candidates = [
+    frontmatter.title,
+    entry.metadata?.title,
+    entry.title,
+  ];
+  for (const candidate of candidates) {
+    if (typeof candidate === 'string' && candidate.trim() !== '') {
+      return candidate.trim();
+    }
+  }
+  const body = typeof entry.body === 'string'
+    ? entry.body
+    : typeof entry.text === 'string' ? entry.text : '';
+  const heading = /^[ \t]*#{1,6}[ \t]+(.+?)[ \t]*#*[ \t]*$/m.exec(body);
+  if (heading && heading[1].trim() !== '') {
+    return heading[1].trim();
+  }
+  const name = typeof entry.name === 'string' ? entry.name : 'untitled.md';
+  return name.replace(/\.[^.]+$/, '');
+}
+
+/**
+ * Convert a loaded, parsed or normalized document into an index entry.
+ * @param {object} entry
+ * @param {number} position
+ * @returns {object}
+ */
