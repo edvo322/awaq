@@ -43,3 +43,66 @@ export function extractHeadings(body) {
  * @param {string} body
  * @returns {Array<{link: string, line: number, column: number, kind: string}>}
  */
+export function extractReferenceTokens(body) {
+  if (typeof body !== 'string') return [];
+  const tokens = [];
+  const lines = body.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    for (const match of line.matchAll(LINK_TOKEN_RE)) {
+      tokens.push({
+        link: match[2].trim(),
+        line: i + 1,
+        column: (match.index ?? 0) + 1,
+        kind: match[1].startsWith('!') ? 'image' : 'link',
+      });
+    }
+    for (const match of line.matchAll(WIKI_LINK_RE)) {
+      tokens.push({
+        link: `[[${match[1].trim()}]]`,
+        line: i + 1,
+        column: (match.index ?? 0) + 1,
+        kind: 'wiki',
+      });
+    }
+  }
+  return tokens;
+}
+
+function bodyOf(document) {
+  if (typeof document?.body === 'string') return document.body;
+  if (typeof document?.text === 'string') return document.text;
+  return '';
+}
+
+function nameOf(document, index) {
+  return typeof document?.name === 'string' && document.name.trim() !== ''
+    ? document.name
+    : `untitled-${index + 1}.md`;
+}
+
+/**
+ * Normalize a relative link target against the source file name.
+ * @param {string} sourceName
+ * @param {string} target
+ * @returns {string}
+ */
+function resolveRelativeTarget(sourceName, target) {
+  const clean = target.split('#')[0].split('?')[0];
+  if (clean === '') return sourceName;
+  const segments = sourceName.split('/');
+  segments.pop();
+  for (const part of clean.split('/')) {
+    if (part === '' || part === '.') continue;
+    if (part === '..') segments.pop();
+    else segments.push(part);
+  }
+  return segments.join('/');
+}
+
+/**
+ * Check links and internal document references across a batch of documents.
+ * @param {object[]} documents Loaded, parsed or normalized documents.
+ * @param {{schema?: object, knownFiles?: string[]}} [options]
+ * @returns {{documentCount: number, linkCount: number, external: string[], internal: string[], issues: Array<{code: string, file: string, line: number, column: number, link: string, message: string}>, ok: boolean}}
+ */
