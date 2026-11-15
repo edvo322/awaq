@@ -106,3 +106,138 @@ function resolveRelativeTarget(sourceName, target) {
  * @param {{schema?: object, knownFiles?: string[]}} [options]
  * @returns {{documentCount: number, linkCount: number, external: string[], internal: string[], issues: Array<{code: string, file: string, line: number, column: number, link: string, message: string}>, ok: boolean}}
  */
+export function checkLinks(documents, options = {}) {
+  if (!Array.isArray(documents)) {
+    throw new ContentError(ERROR_CODES.INVALID_DOCUMENT, 'checkLinks requires an array of documents');
+  }
+  const schema = resolveContentSchema(options.schema ?? {});
+  const linkSettings = schema.links;
+  const knownFiles = new Set(
+    Array.isArray(options.knownFiles) && options.knownFiles.length > 0
+      ? options.knownFiles.map((item) => (typeof item === 'string' ? item : item?.name)).filter(Boolean)
+      : documents.map((doc, index) => nameOf(doc, index)),
+  );
+  const knownByStem = new Map();
+  for (const file of knownFiles) {
+    const base = file.split('/').pop();
+    knownByStem.set(base, file);
+    knownByStem.set(base.replace(/\.[^.]+$/, ''), file);
+  }
+  const headingsByFile = new Map();
+  for (let i = 0; i < documents.length; i += 1) {
+    const name = nameOf(documents[i], i);
+    headingsByFile.set(name, extractHeadings(bodyOf(documents[i])));
+  }
+
+  const external = new Set();
+  const internal = new Set();
+  const issues = [];
+  let linkCount = 0;
+
+  const addIssue = (code, file, line, column, link, message) => {
+    issues.push({ code, file, line, column, link, message });
+  };
+
+  for (let i = 0; i < documents.length; i += 1) {
+    const document = documents[i];
+    if (document === null || typeof document !== 'object' || Array.isArray(document)) {
+      throw new ContentError(ERROR_CODES.INVALID_DOCUMENT, `Link check entry at position ${i} must be an object`);
+    }
+    const file = nameOf(document, i);
+    const body = bodyOf(document);
+    const metadataLinks = Array.isArray(document.links)
+      ? document.links
+      : Array.isArray(document.metadata?.links) ? document.metadata.links : [];
+    for (const link of metadataLinks) {
+      if (typeof link === 'string' && link.trim() !== '') {
+        external.add(link.trim());
+        linkCount += 1;
+      }
+    }
+    for (const token of extractReferenceTokens(body)) {
+      const { link, line, column, kind } = token;
+      linkCount += 1;
+      if (kind === 'wiki') {
+        const target = knownByStem.get(link.slice(2, -2));
+        if (!target) {
+          addIssue(ERROR_CODES.BROKEN_REFERENCE, file, line, column, link, `Wiki reference has no matching document: ${link}`);
+        } else {
+          internal.add(target);
+        }
+        continue;
+      }
+
+      if (link.length > linkSettings.maxUrlLength) {
+        addIssue(
+          ERROR_CODES.INVALID_LINK,
+          file, line, column, link,
+          `Link destination exceeds ${linkSettings.maxUrlLength} characters`,
+        );
+        continue;
+      }
+      if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(link)) {
+        const protocol = link.slice(0, link.indexOf(':') + 1).toLowerCase();
+        if (!linkSettings.allowedProtocols.includes(protocol)) {
+          addIssue(ERROR_CODES.INVALID_LINK, file, line, column, link, `Unsupported link protocol "${protocol}"`);
+          continue;
+        }
+        let host = '';
+        try {
+          host = new URL(link).hostname;
+        } catch {
+          addIssue(ERROR_CODES.INVALID_LINK, file, line, column, link, `Malformed URL: ${link}`);
+          continue;
+        }
+        if (!host) {
+          addIssue(ERROR_CODES.INVALID_LINK, file, line, column, link, `URL is missing a host: ${link}`);
+          continue;
+        }
+        external.add(link);
+        continue;
+      }
+      if (link.startsWith('//')) {
+        addIssue(ERROR_CODES.INVALID_LINK, file, line, column, link, `Protocol-relative links are not allowed: ${link}`);
+        continue;
+      }
+      if (!linkSettings.allowRelative) {
+        addIssue(ERROR_CODES.INVALID_LINK, file, line, column, link, `Relative links are not allowed: ${link}`);
+        continue;
+      }
+
+      const [rawPath, anchor] = link.split('#', 2);
+      const targetPath = rawPath === '' ? file : resolveRelativeTarget(file, rawPath);
+      const target = knownByStem.get(targetPath)
+        ?? knownByStem.get(targetPath.split('/').pop())
+        ?? knownByStem.get(targetPath.replace(/\.[^.]+$/, ''));
+      if (!target) {
+        addIssue(
+          ERROR_CODES.BROKEN_REFERENCE,
+          file, line, column, link,
+          `Relative link target does not exist: ${link}`,
+        );
+        continue;
+      }
+      if (anchor) {
+        const anchors = new Set((headingsByFile.get(target) ?? []).map((heading) => heading.anchor));
+        if (!anchors.has(anchor.toLowerCase())) {
+          addIssue(
+            ERROR_CODES.BROKEN_REFERENCE,
+            file, line, column, link,
+            `Anchor "#${anchor}" not found in ${target}`,
+          );
+          continue;
+        }
+      }
+      internal.add(target);
+    }
+  }
+
+  return {
+    documentCount: documents.length,
+    linkCount,
+    external: [...external].sort((a, b) => a.localeCompare(b)),
+    internal: [...internal].sort((a, b) => a.localeCompare(b)),
+    issues,
+    ok: issues.length === 0,
+  };
+}
