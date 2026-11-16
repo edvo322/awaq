@@ -241,3 +241,10 @@ export function checkLinks(documents, options = {}) {
     ok: issues.length === 0,
   };
 }
+
+/**
+ * Check links and throw the first located ContentError when any issue exists.
+ * @param {object[]} documents
+ * @param {object} [options]
+ * @returns {object} Link check report.
+ */
