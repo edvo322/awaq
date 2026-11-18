@@ -63,6 +63,62 @@ function renderJson(result, includeMetadata) {
   return `${JSON.stringify(payload, null, 2)}\n`;
 }
 
+function escapeTableCell(value) {
+  return String(value ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+}
+
+function renderIndexMarkdown(index, options = {}) {
+  const title = typeof options.title === 'string' && options.title.trim() !== ''
+    ? options.title.trim()
+    : 'Content Index';
+  const lines = [
+    `# ${title}`,
+    '',
+    `> ${index.count} document(s), ${index.totalBytes} bytes, ${index.totalChars} chars`,
+    '',
+    '| Title | File | Date | Bytes | Chars | Links |',
+    '| --- | --- | --- | ---: | ---: | ---: |',
+  ];
+  const emitRow = (entry) => {
+    lines.push(`| ${escapeTableCell(entry.title)} | ${escapeTableCell(entry.name)} | ${escapeTableCell(entry.date)} | ${entry.bytes} | ${entry.chars} | ${entry.linkCount} |`);
+  };
+  if (index.groups) {
+    for (const [group, entries] of Object.entries(index.groups)) {
+      lines.push('', `## ${group}`, '');
+      for (const entry of entries) emitRow(entry);
+    }
+  } else {
+    for (const entry of index.documents) emitRow(entry);
+  }
+  lines.push('');
+  return `${lines.join('\n')}\n`;
+}
+
+function renderSummaryMarkdown(summary, options = {}) {
+  const title = typeof options.title === 'string' && options.title.trim() !== ''
+    ? options.title.trim()
+    : 'Directory Summary';
+  const lines = [
+    `# ${title}`,
+    '',
+    `- Documents: ${summary.count}`,
+    `- Total bytes: ${summary.totalBytes}`,
+    `- Total chars: ${summary.totalChars}`,
+    `- Truncated: ${summary.truncatedCount}`,
+    `- With frontmatter: ${summary.withFrontmatter}`,
+    `- Unique external links: ${summary.uniqueLinkCount}`,
+    `- Date range: ${summary.earliestDate || 'n/a'} .. ${summary.latestDate || 'n/a'}`,
+    '',
+    '| Extension | Count |',
+    '| --- | ---: |',
+  ];
+  for (const [ext, count] of Object.entries(summary.byExtension)) {
+    lines.push(`| ${escapeTableCell(ext || '(none)')} | ${count} |`);
+  }
+  lines.push('');
+  return `${lines.join('\n')}\n`;
+}
+
 /**
  * Render a normalized document into the requested output format.
  * @param {object} result NormalizedDocument from src/core/normalizer/
