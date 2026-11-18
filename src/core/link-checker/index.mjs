@@ -248,3 +248,16 @@ export function checkLinks(documents, options = {}) {
  * @param {object} [options]
  * @returns {object} Link check report.
  */
+export function assertLinksValid(documents, options = {}) {
+  const report = checkLinks(documents, options);
+  if (report.issues.length > 0) {
+    const [first] = report.issues;
+    throw new ContentError(first.code, first.message, {
+      file: first.file,
+      line: first.line,
+      column: first.column,
+      details: report.issues.map((issue) => `[${issue.code}] ${issue.file}:${issue.line}: ${issue.message}`),
+    });
+  }
+  return report;
+}
