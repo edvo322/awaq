@@ -1,7 +1,7 @@
 import { ContentError, ERROR_CODES } from '../errors.mjs';
 import { buildIndex, summarizeDirectory } from '../indexer/index.mjs';
 
-export const SUPPORTED_FORMATS = Object.freeze(['text', 'json', 'markdown']);
+export const SUPPORTED_FORMATS = Object.freeze(['text', 'json', 'markdown', 'index', 'summary']);
 
 const DEFAULT_RENDER_OPTIONS = Object.freeze({
   format: 'text',
