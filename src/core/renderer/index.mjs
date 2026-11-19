@@ -160,7 +160,7 @@ export function renderDocument(result, options = {}) {
 }
 
 /**
- * Render a list of normalized documents as a single output string.
+ * Render a list of normalized documents as a single output string, index or summary.
  * @param {object[]} results
  * @param {{format?: string, includeMetadata?: boolean, pipeline?: {defaultFormat?: string}}} [options]
  * @returns {string}
