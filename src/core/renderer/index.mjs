@@ -133,6 +133,12 @@ export function renderDocument(result, options = {}) {
     );
   }
   const format = resolveFormat(options);
+  if (format === 'index' || format === 'summary') {
+    throw new ContentError(
+      ERROR_CODES.INVALID_FORMAT,
+      `Format "${format}" requires a document collection; use renderDocuments`,
+    );
+  }
   const normalized = {
     ...result,
     name: typeof result.name === 'string' ? result.name : 'untitled.md',
