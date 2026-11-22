@@ -162,7 +162,7 @@ export function renderDocument(result, options = {}) {
 /**
  * Render a list of normalized documents as a single output string, index or summary.
  * @param {object[]} results
- * @param {{format?: string, includeMetadata?: boolean, pipeline?: {defaultFormat?: string}}} [options]
+ * @param {{format?: string, includeMetadata?: boolean, pipeline?: {defaultFormat?: string}, title?: string, sortBy?: string, order?: string, groupBy?: string}} [options]
  * @returns {string}
  */
 export function renderDocuments(results, options = {}) {
