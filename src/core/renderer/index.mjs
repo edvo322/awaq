@@ -170,6 +170,23 @@ export function renderDocuments(results, options = {}) {
     throw new ContentError(ERROR_CODES.INVALID_DOCUMENT, 'renderDocuments requires an array of documents');
   }
   const format = resolveFormat(options);
+  const indexOptions = {
+    sortBy: options.sortBy,
+    order: options.order,
+    groupBy: options.groupBy,
+  };
+  if (format === 'index') {
+    const index = buildIndex(results, indexOptions);
+    return options.json === true
+      ? `${JSON.stringify(index, null, 2)}\n`
+      : renderIndexMarkdown(index, options);
+  }
+  if (format === 'summary') {
+    const summary = summarizeDirectory(results, indexOptions);
+    return options.json === true
+      ? `${JSON.stringify(summary, null, 2)}\n`
+      : renderSummaryMarkdown(summary, options);
+  }
   if (format === 'json') {
     const includeMetadata = Boolean(options.includeMetadata);
     const items = results.map((result) => {
