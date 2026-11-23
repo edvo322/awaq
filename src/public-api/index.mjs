@@ -14,6 +14,21 @@ import { loadSource, loadSources, listSources, resolveSourcePath, sha256 } from 
 import { parseDocument, parseMetadata, splitFrontmatter, extractTitle, extractLinks } from '../core/parser/index.mjs';
 import { normalizeDocument, normalizeText, applyNormalization, toHalfWidth, stripHtml } from '../core/normalizer/index.mjs';
 import { renderDocument, renderDocuments, resolveFormat, SUPPORTED_FORMATS } from '../core/renderer/index.mjs';
+import {
+  buildIndex,
+  summarizeDirectory,
+  resolveIndexOptions,
+  SORT_FIELDS,
+  SORT_ORDERS,
+  GROUP_FIELDS,
+} from '../core/indexer/index.mjs';
+import {
+  checkLinks,
+  assertLinksValid,
+  extractHeadings,
+  extractReferenceTokens,
+  headingToAnchor,
+} from '../core/link-checker/index.mjs';
 
 export {
   ContentError,
