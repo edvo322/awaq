@@ -132,6 +132,88 @@ export async function createContentPipeline(options = {}) {
       }
       return results;
     },
+
+    /**
+     * Build a directory index for all sources or an explicit list of documents.
+     * @param {Array<string | object>} [sources]
+     * @param {{sortBy?: string, order?: string, groupBy?: string}} [indexOpts]
+     * @returns {Promise<object>}
+     */
+    async index(sources, indexOpts = {}) {
+      const results = await this.processBatch(sources, { format: 'json' });
+      return buildIndex(results.map((item) => item.normalized), {
+        sortBy: config.pipeline.indexSortBy,
+        order: config.pipeline.indexOrder,
+        groupBy: config.pipeline.indexGroupBy,
+        ...indexOpts,
+      });
+    },
+
+    /**
+     * Summarize all sources or an explicit list of documents.
+     * @param {Array<string | object>} [sources]
+     * @param {object} [indexOpts]
+     * @returns {Promise<object>}
+     */
+    async summarize(sources, indexOpts = {}) {
+      const results = await this.processBatch(sources, { format: 'json' });
+      return summarizeDirectory(results.map((item) => item.normalized), indexOpts);
+    },
+
+    /**
+     * Check links and internal references across all sources or an explicit list.
+     * @param {Array<string | object>} [sources]
+     * @param {object} [checkOpts]
+     * @returns {Promise<object>}
+     */
+    async checkLinks(sources, checkOpts = {}) {
+      const results = await this.processBatch(sources, { format: 'json' });
+      return checkLinks(results.map((item) => item.normalized), checkOpts);
+    },
+
+    /**
+     * Process multiple sources and optionally render them as one combined output.
+     * @param {Array<string | object>} [sources]
+     * @param {{format?: string, includeMetadata?: boolean, renderAll?: boolean, title?: string, sortBy?: string, order?: string, groupBy?: string, json?: boolean}} [batchOpts]
+     * @returns {Promise<{results: object[], output?: string, linkReport?: object}>}
+     */
+    async processBatch(sources, batchOpts = {}) {
+      const refs = sources ?? (await listSources(config));
+      if (!Array.isArray(refs)) {
+        throw new ContentError(ERROR_CODES.INVALID_OPTION, 'sources must be an array');
+      }
+      const {
+        renderAll = false,
+        format,
+        includeMetadata,
+        title,
+        sortBy,
+        order,
+        groupBy,
+        json,
+        ...extraOpts
+      } = batchOpts;
+      const results = [];
+      for (const ref of refs) {
+        results.push(await this.process(ref, { format: 'json', includeMetadata }));
+      }
+      const normalized = results.map((item) => item.normalized);
+      const linkReport = checkLinks(normalized, extraOpts);
+      const bundle = { results, linkReport };
+      if (renderAll) {
+        bundle.output = renderDocuments(normalized, {
+          format: format ?? config.pipeline.defaultFormat,
+          includeMetadata,
+          title,
+          sortBy: sortBy ?? config.pipeline.indexSortBy,
+          order: order ?? config.pipeline.indexOrder,
+          groupBy: groupBy ?? config.pipeline.indexGroupBy,
+          json,
+          pipeline: config.pipeline,
+        });
+      }
+      return bundle;
+    },
   };
 }
 
