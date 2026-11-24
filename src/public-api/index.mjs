@@ -229,6 +229,18 @@ export async function processContent(source, options = {}) {
   return pipeline.process(source, renderOpts);
 }
 
+/**
+ * One-shot batch wrapper for processing multiple sources and rendering combined output.
+ * @param {Array<string | object>} [sources]
+ * @param {string | object} [options] Config file path, config overrides, or batch options.
+ * @returns {Promise<{results: object[], output?: string, linkReport?: object}>}
+ */
+export async function processContents(sources, options = {}) {
+  const { configOverrides, batchOpts } = splitProcessOptions(options);
+  const pipeline = await createContentPipeline(configOverrides);
+  return pipeline.processBatch(sources, batchOpts);
+}
+
 function splitProcessOptions(options) {
   if (typeof options === 'string') {
     return { configOverrides: options, renderOpts: {} };
