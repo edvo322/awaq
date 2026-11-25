@@ -245,7 +245,19 @@ function splitProcessOptions(options) {
   if (typeof options === 'string') {
     return { configOverrides: options, renderOpts: {}, batchOpts: {} };
   }
-  const { format, includeMetadata, ...configOverrides } = options ?? {};
+  const {
+    format,
+    includeMetadata,
+    renderAll,
+    title,
+    sortBy,
+    order,
+    groupBy,
+    json,
+    schema,
+    knownFiles,
+    ...configOverrides
+  } = options ?? {};
   const renderOpts = {};
   if (format !== undefined) renderOpts.format = format;
   if (includeMetadata !== undefined) renderOpts.includeMetadata = includeMetadata;
