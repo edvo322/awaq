@@ -259,7 +259,11 @@ function splitProcessOptions(options) {
     ...configOverrides
   } = options ?? {};
   const renderOpts = {};
-  if (format !== undefined) renderOpts.format = format;
-  if (includeMetadata !== undefined) renderOpts.includeMetadata = includeMetadata;
-  return { configOverrides, renderOpts };
+  const batchOpts = {};
+  if (format !== undefined) { renderOpts.format = format; batchOpts.format = format; }
+  if (includeMetadata !== undefined) { renderOpts.includeMetadata = includeMetadata; batchOpts.includeMetadata = includeMetadata; }
+  for (const [key, value] of Object.entries({ renderAll, title, sortBy, order, groupBy, json, schema, knownFiles })) {
+    if (value !== undefined) batchOpts[key] = value;
+  }
+  return { configOverrides, renderOpts, batchOpts };
 }
