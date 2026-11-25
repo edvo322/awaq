@@ -243,7 +243,7 @@ export async function processContents(sources, options = {}) {
 
 function splitProcessOptions(options) {
   if (typeof options === 'string') {
-    return { configOverrides: options, renderOpts: {} };
+    return { configOverrides: options, renderOpts: {}, batchOpts: {} };
   }
   const { format, includeMetadata, ...configOverrides } = options ?? {};
   const renderOpts = {};
