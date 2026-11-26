@@ -1,5 +1,6 @@
 import { ContentError, ERROR_CODES } from '../errors.mjs';
 import { resolveContentSchema } from '../../../config/content-schema/index.mjs';
+import { decodeHtmlEntities, stripControlChars, toHalfWidth } from '../normalizer/index.mjs';
 
 const LINK_TOKEN_RE = /(!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\))/g;
 const WIKI_LINK_RE = /\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|[^\]]+)?\]\]/g;
