@@ -77,7 +77,10 @@ export function parseArgs(argv) {
       if (VALUE_OPTIONS[flag]) {
         const value = inlineValue ?? argv[i + 1];
         if (value === undefined || value === '' || value.startsWith('--')) {
-          throw cliError(ERROR_CODES.INVALID_OPTION, `${flag} requires a value`);
+          throw cliError(
+            ERROR_CODES.INVALID_OPTION,
+            flag === '--config' ? '--config requires a file path' : `${flag} requires a value`,
+          );
         }
         options[VALUE_OPTIONS[flag]] = value;
         if (inlineValue === undefined) i += 1;
