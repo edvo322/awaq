@@ -5,6 +5,8 @@ import { decodeHtmlEntities, stripControlChars, toHalfWidth } from '../normalize
 const LINK_TOKEN_RE = /(!?\[[^\]]*\]\(\s*<?((?:[^()\s<>]|\([^()\s<>]+\))+)>?(?:\s+"[^"]*"|\s+'[^']*')?\s*\))/g;
 const WIKI_LINK_RE = /\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|[^\]]+)?\]\]/g;
 const HEADING_RE = /^[ \t]*#{1,6}[ \t]+(.+?)[ \t]*#*[ \t]*$/;
+const FULL_WIDTH_LINK_CHARS = /[［］（）]/g;
+const FULL_WIDTH_LINK_MAP = { '［': '[', '］': ']', '（': '(', '）': ')' };
 
 /**
  * Convert a Markdown heading to a GitHub-style anchor slug.
