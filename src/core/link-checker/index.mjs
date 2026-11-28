@@ -51,6 +51,8 @@ export function extractHeadings(body) {
   if (typeof body !== 'string') return [];
   const headings = [];
   const lines = body.split(/\r?\n/);
+  let inFence = false;
+  let fenceChar = '';
   for (let i = 0; i < lines.length; i += 1) {
     const match = HEADING_RE.exec(lines[i]);
     if (match) {
