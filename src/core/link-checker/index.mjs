@@ -9,7 +9,26 @@ const FULL_WIDTH_LINK_CHARS = /[［］（）]/g;
 const FULL_WIDTH_LINK_MAP = { '［': '[', '］': ']', '（': '(', '）': ')' };
 
 /**
- * Convert a Markdown heading to a GitHub-style anchor slug.
+ * Replace full-width Markdown delimiters with ASCII equivalents without changing
+ * character offsets (so reported columns remain accurate).
+ * @param {string} line
+ * @returns {string}
+ */
+function toScanLine(line) {
+  return line.replace(FULL_WIDTH_LINK_CHARS, (char) => FULL_WIDTH_LINK_MAP[char]);
+}
+
+/**
+ * Normalize a link destination for parsing and comparison.
+ * @param {string} target
+ * @returns {string}
+ */
+function normalizeLinkTarget(target) {
+  return toHalfWidth(decodeHtmlEntities(stripControlChars(target)), { preserveCjkPunctuation: false });
+}
+
+/**
+ * Convert a Markdown heading or link anchor into a GitHub-style anchor slug.
  * @param {string} heading
  * @returns {string}
  */
