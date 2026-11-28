@@ -33,7 +33,8 @@ function normalizeLinkTarget(target) {
  * @returns {string}
  */
 export function headingToAnchor(heading) {
-  return heading
+  if (typeof heading !== 'string') return '';
+  return decodeHtmlEntities(stripControlChars(heading))
     .toLowerCase()
     .replace(/[`*_~[\]()!]/g, '')
     .replace(/[^\p{L}\p{N}\s-]/gu, '')
