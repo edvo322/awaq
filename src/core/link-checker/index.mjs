@@ -54,7 +54,18 @@ export function extractHeadings(body) {
   let inFence = false;
   let fenceChar = '';
   for (let i = 0; i < lines.length; i += 1) {
-    const match = HEADING_RE.exec(lines[i]);
+    const fence = /^[ \t]*(`{3,}|~{3,})/.exec(lines[i]);
+    if (fence) {
+      if (!inFence) {
+        inFence = true;
+        fenceChar = fence[1][0];
+      } else if (fence[1][0] === fenceChar) {
+        inFence = false;
+      }
+      continue;
+    }
+    if (inFence) continue;
+    const match = HEADING_RE.exec(toScanLine(lines[i]));
     if (match) {
       const text = match[1].trim();
       headings.push({ text, anchor: headingToAnchor(text), line: i + 1 });
