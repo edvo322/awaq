@@ -95,7 +95,7 @@ export function extractReferenceTokens(body) {
     }
     for (const match of line.matchAll(WIKI_LINK_RE)) {
       tokens.push({
-        link: `[[${match[1].trim()}]]`,
+        link: `[[${normalizeLinkTarget(match[1].trim())}]]`,
         line: i + 1,
         column: (match.index ?? 0) + 1,
         kind: 'wiki',
