@@ -137,6 +137,33 @@ function resolveRelativeTarget(sourceName, target) {
 }
 
 /**
+ * Resolve a normalized relative target against known files, including undecoded
+ * percent-escaped paths and directory-style `index.md` references.
+ * @param {Map<string, string>} knownByStem
+ * @param {string} targetPath
+ * @returns {string | undefined}
+ */
+function resolveKnownTarget(knownByStem, targetPath) {
+  let decoded = targetPath;
+  try {
+    decoded = decodeURIComponent(targetPath);
+  } catch {
+    // Malformed percent-encoding: keep the raw path for lookup.
+  }
+  const candidates = [targetPath, decoded];
+  for (const candidate of candidates) {
+    const direct = knownByStem.get(candidate)
+      ?? knownByStem.get(candidate.split('/').pop())
+      ?? knownByStem.get(candidate.replace(/\.[^.]+$/, ''));
+    if (direct) return direct;
+    const asIndex = `${candidate.replace(/\/+$/, '')}/index.md`;
+    const indexMatch = knownByStem.get(asIndex);
+    if (indexMatch) return indexMatch;
+  }
+  return undefined;
+}
+
+/**
  * Check links and internal document references across a batch of documents.
  * @param {object[]} documents Loaded, parsed or normalized documents.
  * @param {{schema?: object, knownFiles?: string[]}} [options]
