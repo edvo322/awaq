@@ -189,6 +189,7 @@ export function checkLinks(documents, options = {}) {
     knownByStem.set(base.replace(/\.[^.]+$/, ''), file);
   }
   const headingsByFile = new Map();
+  const anchorsByFile = new Map();
   for (let i = 0; i < documents.length; i += 1) {
     const name = nameOf(documents[i], i);
     headingsByFile.set(name, extractHeadings(bodyOf(documents[i])));
