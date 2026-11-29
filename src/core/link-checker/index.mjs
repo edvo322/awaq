@@ -84,7 +84,7 @@ export function extractReferenceTokens(body) {
   const tokens = [];
   const lines = body.split(/\r?\n/);
   for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i];
+    const line = toScanLine(lines[i]);
     for (const match of line.matchAll(LINK_TOKEN_RE)) {
       tokens.push({
         link: match[2].trim(),
