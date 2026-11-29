@@ -192,7 +192,14 @@ export function checkLinks(documents, options = {}) {
   const anchorsByFile = new Map();
   for (let i = 0; i < documents.length; i += 1) {
     const name = nameOf(documents[i], i);
-    headingsByFile.set(name, extractHeadings(bodyOf(documents[i])));
+    const headings = extractHeadings(bodyOf(documents[i]));
+    headingsByFile.set(name, headings);
+    const anchors = new Map();
+    for (const heading of headings) {
+      if (!anchors.has(heading.anchor)) anchors.set(heading.anchor, 1);
+      else anchors.set(heading.anchor, anchors.get(heading.anchor) + 1);
+    }
+    anchorsByFile.set(name, anchors);
   }
 
   const external = new Set();
