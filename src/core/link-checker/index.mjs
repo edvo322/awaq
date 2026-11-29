@@ -87,7 +87,7 @@ export function extractReferenceTokens(body) {
     const line = toScanLine(lines[i]);
     for (const match of line.matchAll(LINK_TOKEN_RE)) {
       tokens.push({
-        link: match[2].trim(),
+        link: normalizeLinkTarget(match[2].trim()),
         line: i + 1,
         column: (match.index ?? 0) + 1,
         kind: match[1].startsWith('!') ? 'image' : 'link',
