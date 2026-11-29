@@ -182,7 +182,9 @@ export function checkLinks(documents, options = {}) {
   );
   const knownByStem = new Map();
   for (const file of knownFiles) {
-    const base = file.split('/').pop();
+    const normalized = normalizeLinkTarget(file);
+    const base = normalized.split('/').pop();
+    knownByStem.set(normalized, file);
     knownByStem.set(base, file);
     knownByStem.set(base.replace(/\.[^.]+$/, ''), file);
   }
