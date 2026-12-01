@@ -281,9 +281,7 @@ export function checkLinks(documents, options = {}) {
       const rawPath = hashIndex === -1 ? link : link.slice(0, hashIndex);
       const anchor = hashIndex === -1 ? '' : link.slice(hashIndex + 1);
       const targetPath = rawPath === '' ? file : resolveRelativeTarget(file, rawPath);
-      const target = knownByStem.get(targetPath)
-        ?? knownByStem.get(targetPath.split('/').pop())
-        ?? knownByStem.get(targetPath.replace(/\.[^.]+$/, ''));
+      const target = resolveKnownTarget(knownByStem, targetPath);
       if (!target) {
         addIssue(
           ERROR_CODES.BROKEN_REFERENCE,
