@@ -72,8 +72,23 @@ export function toHalfWidth(text, options = {}) {
  * @param {string} text
  * @returns {string}
  */
-export function toHalfWidth(text) {
-  return text.replace(/[\uFF01-\uFF5E]/g, (char) => String.fromCharCode(char.charCodeAt(0) - FULL_WIDTH_OFFSET));
+export function decodeHtmlEntities(text) {
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, body) => {
+    const lower = body.toLowerCase();
+    if (lower.startsWith('#')) {
+      const code = lower.startsWith('#x')
+        ? Number.parseInt(lower.slice(2), 16)
+        : Number.parseInt(lower.slice(1), 10);
+      if (!Number.isSafeInteger(code) || code <= 0 || code > 0x10FFFF) return match;
+      if (code >= 0xD800 && code <= 0xDFFF) return match;
+      try {
+        return String.fromCodePoint(code);
+      } catch {
+        return match;
+      }
+    }
+    return Object.prototype.hasOwnProperty.call(NAMED_ENTITIES, lower) ? NAMED_ENTITIES[lower] : match;
+  });
 }
 
 /**
