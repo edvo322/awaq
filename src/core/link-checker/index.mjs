@@ -290,9 +290,10 @@ export function checkLinks(documents, options = {}) {
         );
         continue;
       }
-      if (anchor) {
-        const anchors = new Set((headingsByFile.get(target) ?? []).map((heading) => heading.anchor));
-        if (!anchors.has(anchor.toLowerCase())) {
+      if (anchor !== '') {
+        const anchors = anchorsByFile.get(target) ?? new Map();
+        const count = anchors.get(headingToAnchor(anchor)) ?? 0;
+        if (count === 0) {
           addIssue(
             ERROR_CODES.BROKEN_REFERENCE,
             file, line, column, link,
