@@ -2,6 +2,18 @@ import { ContentError, ERROR_CODES } from '../errors.mjs';
 
 const FULL_WIDTH_OFFSET = 0xFEE0;
 
+/** Characters that must never reach titles, bodies or link destinations. */
+const CONTROL_CHARS_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+
+const NAMED_ENTITIES = Object.freeze({
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+});
+
 const NORMALIZATION_OPTIONS = {
   stripHtml: true,
   normalizeFullWidth: true,
