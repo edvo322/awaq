@@ -1,7 +1,5 @@
 import { ContentError, ERROR_CODES } from '../errors.mjs';
 
-const FULL_WIDTH_START = 0xFF01;
-const FULL_WIDTH_END = 0xFF5E;
 const FULL_WIDTH_OFFSET = 0xFEE0;
 
 const NORMALIZATION_OPTIONS = {
