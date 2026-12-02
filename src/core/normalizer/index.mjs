@@ -53,6 +53,22 @@ export function truncateText(text, maxLength, ellipsis = '…') {
 
 /**
  * Convert full-width ASCII range characters (U+FF01–U+FF5E) to half-width.
+ * By default full-width CJK punctuation such as `，` `：` `。` is preserved so
+ * Chinese titles remain readable; pass `preserveCjkPunctuation: false` for URLs.
+ * @param {string} text
+ * @param {{preserveCjkPunctuation?: boolean}} [options]
+ * @returns {string}
+ */
+export function toHalfWidth(text, options = {}) {
+  const preserveCjk = options.preserveCjkPunctuation !== false;
+  return text.replace(/[\uFF01-\uFF5E]/g, (char) => {
+    if (preserveCjk && /[，。、：；？！（）【】《》“”‘’]/.test(char)) return char;
+    return String.fromCharCode(char.charCodeAt(0) - FULL_WIDTH_OFFSET);
+  });
+}
+
+/**
+ * Decode common named and numeric HTML entities.
  * @param {string} text
  * @returns {string}
  */
