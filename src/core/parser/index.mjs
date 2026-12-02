@@ -3,6 +3,7 @@ import { assertValidDocument, validateDocument } from '../validator/index.mjs';
 import { decodeHtmlEntities, stripControlChars, toHalfWidth, truncateText } from '../normalizer/index.mjs';
 
 const FRONTMATTER_RE = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
+const QUOTED_VALUE_RE = /^(["'])(.*)\1$/;
 const HEADING_RE = /^[ \t]*#{1,6}[ \t]+(.+?)[ \t]*#*[ \t]*$/m;
 const LINK_RE = /!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 const HTML_TAG_RE = /<[^>]+>/g;
