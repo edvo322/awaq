@@ -301,6 +301,14 @@ export function checkLinks(documents, options = {}) {
           );
           continue;
         }
+        if (count > 1) {
+          addIssue(
+            ERROR_CODES.BROKEN_REFERENCE,
+            file, line, column, link,
+            `Duplicate anchor "#${anchor}" in ${target} (${count} matches)`,
+          );
+          continue;
+        }
       }
       internal.add(target);
     }
