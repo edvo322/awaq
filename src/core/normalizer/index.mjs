@@ -97,13 +97,9 @@ export function decodeHtmlEntities(text) {
  * @returns {string}
  */
 export function stripHtml(text) {
-  return text
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"');
+  return decodeHtmlEntities(
+    text.replace(/<[^>\r\n]*>/g, ' '),
+  );
 }
 
 /**
