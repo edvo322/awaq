@@ -5,8 +5,29 @@ import { decodeHtmlEntities, stripControlChars, toHalfWidth, truncateText } from
 const FRONTMATTER_RE = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
 const QUOTED_VALUE_RE = /^(["'])(.*)\1$/;
 const HEADING_RE = /^[ \t]*#{1,6}[ \t]+(.+?)[ \t]*#*[ \t]*$/m;
-const LINK_RE = /!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
-const HTML_TAG_RE = /<[^>]+>/g;
+const HTML_TAG_RE = /<[^>\r\n]*>/g;
+const LINK_RE = /!?\[[^\]]*\]\(\s*<?((?:[^()\s<>]|\([^()\s<>]+\))+)>?(?:\s+"[^"]*"|\s+'[^']*')?\s*\)/g;
+const FULL_WIDTH_LINK_CHARS = /[［］（）]/g;
+const FULL_WIDTH_LINK_MAP = { '［': '[', '］': ']', '（': '(', '）': ')' };
+
+/**
+ * Prepare a Markdown line for link/heading scanning without changing its length,
+ * so full-width Markdown delimiters remain compatible and columns stay accurate.
+ * @param {string} line
+ * @returns {string}
+ */
+function toScanLine(line) {
+  return line.replace(FULL_WIDTH_LINK_CHARS, (char) => FULL_WIDTH_LINK_MAP[char]);
+}
+
+/**
+ * Convert full-width characters in a link destination to ASCII equivalents.
+ * @param {string} url
+ * @returns {string}
+ */
+function normalizeLinkUrl(url) {
+  return toHalfWidth(url, { preserveCjkPunctuation: false });
+}
 
 /**
  * Normalize a source argument into its string and metadata parts.
