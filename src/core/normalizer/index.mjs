@@ -22,6 +22,36 @@ const NORMALIZATION_OPTIONS = {
 };
 
 /**
+ * Remove C0/C1 control characters while preserving tab, LF and CR.
+ * @param {string} text
+ * @returns {string}
+ */
+export function stripControlChars(text) {
+  return typeof text === 'string' ? text.replace(CONTROL_CHARS_RE, '') : '';
+}
+
+/**
+ * Truncate text to at most `maxLength` characters without splitting surrogate pairs.
+ * @param {string} text
+ * @param {number} maxLength
+ * @param {string} [ellipsis]
+ * @returns {string}
+ */
+export function truncateText(text, maxLength, ellipsis = '…') {
+  if (!Number.isSafeInteger(maxLength) || maxLength < ellipsis.length) {
+    throw new ContentError(ERROR_CODES.INVALID_OPTION, 'maxLength must be an integer at least ellipsis length');
+  }
+  if (text.length <= maxLength) return text;
+  let end = maxLength - ellipsis.length;
+  // Do not leave a lone high surrogate at the cut boundary.
+  if (end > 0) {
+    const char = text.charCodeAt(end - 1);
+    if (char >= 0xD800 && char <= 0xDBFF) end -= 1;
+  }
+  return `${text.slice(0, end).trimEnd()}${ellipsis}`;
+}
+
+/**
  * Convert full-width ASCII range characters (U+FF01–U+FF5E) to half-width.
  * @param {string} text
  * @returns {string}
