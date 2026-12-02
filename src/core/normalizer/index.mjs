@@ -136,7 +136,7 @@ export function applyNormalization(text, options = {}) {
 
   let truncated = false;
   if (output.length > settings.maxBodyChars) {
-    output = `${output.slice(0, settings.maxBodyChars - 1).trimEnd()}…`;
+    output = truncateText(output, settings.maxBodyChars);
     truncated = true;
   }
   return { text: output, originalChars, truncated };
