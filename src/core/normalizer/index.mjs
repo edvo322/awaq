@@ -118,7 +118,7 @@ export function applyNormalization(text, options = {}) {
   }
 
   const originalChars = text.length;
-  let output = text.replace(/\r\n?/g, '\n');
+  let output = stripControlChars(text).replace(/\r\n?/g, '\n');
   if (settings.stripHtml) {
     output = stripHtml(output);
   }
