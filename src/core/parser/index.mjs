@@ -1,5 +1,6 @@
 import { ContentError, ERROR_CODES } from '../errors.mjs';
 import { assertValidDocument, validateDocument } from '../validator/index.mjs';
+import { decodeHtmlEntities, stripControlChars, toHalfWidth, truncateText } from '../normalizer/index.mjs';
 
 const FRONTMATTER_RE = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
 const HEADING_RE = /^[ \t]*#{1,6}[ \t]+(.+?)[ \t]*#*[ \t]*$/m;
