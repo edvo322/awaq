@@ -66,7 +66,7 @@ export function splitFrontmatter(text, options = {}) {
       file: options.file,
     });
   }
-  const match = FRONTMATTER_RE.exec(text);
+  const match = FRONTMATTER_RE.exec(text.replace(/^\uFEFF/, ''));
   if (!match) {
     return { frontmatter: {}, body: text };
   }
