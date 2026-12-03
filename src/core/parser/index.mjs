@@ -74,7 +74,7 @@ export function splitFrontmatter(text, options = {}) {
   for (const line of match[1].split(/\r?\n/)) {
     const field = /^([A-Za-z0-9_-]+)[ \t]*:[ \t]*(.*)$/.exec(line.trim());
     if (field) {
-      frontmatter[field[1]] = field[2].trim();
+      frontmatter[field[1]] = stripControlChars(field[2].trim().replace(QUOTED_VALUE_RE, '$2'));
     }
   }
   return { frontmatter, body: text.slice(match[0].length) };
