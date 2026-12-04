@@ -101,8 +101,7 @@ export function cleanTitle(value, maxLength = 120) {
   }
   let title = decodeTitleEntities(value)
     .replace(HTML_TAG_RE, ' ')
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/!?\[([^\]]*)\]\(\s*<?[^)\s>]+>?(?:\s+"[^"]*"|\s+'[^']*')?\s*\)/g, '$1')
     .replace(/[*_`~>]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
