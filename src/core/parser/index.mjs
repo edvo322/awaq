@@ -105,10 +105,7 @@ export function cleanTitle(value, maxLength = 120) {
     .replace(/[*_`~>]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
-  if (title.length > maxLength) {
-    title = `${title.slice(0, maxLength - 1).trimEnd()}…`;
-  }
-  return title;
+  return truncateText(title, maxLength);
 }
 
 /**
