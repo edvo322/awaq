@@ -81,6 +81,15 @@ export function splitFrontmatter(text, options = {}) {
 }
 
 /**
+ * Decode HTML entities in a title candidate and drop control characters.
+ * @param {string} value
+ * @returns {string}
+ */
+function decodeTitleEntities(value) {
+  return decodeHtmlEntities(stripControlChars(value));
+}
+
+/**
  * Strip HTML tags and Markdown syntax to derive a plain-text title candidate.
  * @param {string} value
  * @param {number} maxLength
