@@ -96,7 +96,10 @@ function decodeTitleEntities(value) {
  * @returns {string}
  */
 export function cleanTitle(value, maxLength = 120) {
-  let title = value
+  if (!Number.isSafeInteger(maxLength) || maxLength < 2) {
+    throw new ContentError(ERROR_CODES.INVALID_OPTION, 'maxTitleLength must be an integer >= 2');
+  }
+  let title = decodeTitleEntities(value)
     .replace(HTML_TAG_RE, ' ')
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
