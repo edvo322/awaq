@@ -119,6 +119,9 @@ export function extractTitle(body, options = {}) {
   if (!Number.isSafeInteger(maxLength) || maxLength < 2) {
     throw new ContentError(ERROR_CODES.INVALID_OPTION, 'maxTitleLength must be an integer >= 2');
   }
+  if (typeof body !== 'string') {
+    throw new ContentError(ERROR_CODES.INVALID_DOCUMENT, 'extractTitle requires a string body');
+  }
   const fmTitle = options.frontmatter?.title;
   if (typeof fmTitle === 'string' && fmTitle.trim() !== '') {
     return cleanTitle(fmTitle, maxLength);
