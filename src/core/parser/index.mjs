@@ -126,9 +126,10 @@ export function extractTitle(body, options = {}) {
   if (typeof fmTitle === 'string' && fmTitle.trim() !== '') {
     return cleanTitle(fmTitle, maxLength);
   }
-  const heading = HEADING_RE.exec(body);
-  if (heading && cleanTitle(heading[1], maxLength) !== '') {
-    return cleanTitle(heading[1], maxLength);
+  const heading = HEADING_RE.exec(toScanLine(body));
+  if (heading) {
+    const cleaned = cleanTitle(heading[1], maxLength);
+    if (cleaned !== '') return cleaned;
   }
   const firstLine = body.split(/\r?\n/).find((line) => line.trim() !== '') ?? '';
   return cleanTitle(firstLine, maxLength);
