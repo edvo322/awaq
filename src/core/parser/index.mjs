@@ -141,6 +141,7 @@ export function extractTitle(body, options = {}) {
  * @returns {string[]}
  */
 export function extractLinks(body) {
+  if (typeof body !== 'string') return [];
   const links = new Set();
   for (const match of body.matchAll(LINK_RE)) {
     const url = match[1].trim();
