@@ -143,10 +143,12 @@ export function extractTitle(body, options = {}) {
 export function extractLinks(body) {
   if (typeof body !== 'string') return [];
   const links = new Set();
-  for (const match of body.matchAll(LINK_RE)) {
-    const url = match[1].trim();
-    if (/^https?:\/\//i.test(url)) {
-      links.add(url);
+  for (const line of body.split(/\r?\n/)) {
+    for (const match of toScanLine(line).matchAll(LINK_RE)) {
+      const url = normalizeLinkUrl(match[1].trim());
+      if (/^https?:\/\//i.test(url)) {
+        links.add(url);
+      }
     }
   }
   return [...links];
