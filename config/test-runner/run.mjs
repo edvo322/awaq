@@ -19,3 +19,14 @@ for (const glob of settings.testGlobs) {
   args.push(glob);
 }
 
+const result = spawnSync(process.execPath, args, {
+  cwd: projectRoot,
+  stdio: 'inherit',
+  env: process.env,
+});
+
+if (result.error) {
+  console.error(`Unable to start test runner: ${result.error.message}`);
+  process.exit(1);
+}
+process.exit(result.status ?? 1);
