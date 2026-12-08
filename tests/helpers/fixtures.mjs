@@ -7,3 +7,17 @@ import path from 'node:path';
  * @param {string} [prefix]
  * @returns {Promise<{dir: string, write: (name: string, content: string | Uint8Array) => Promise<string>, cleanup: () => Promise<void>}>}
  */
+export async function createFixtureDir(prefix = 'awaq-test-') {
+  const dir = await mkdtemp(path.join(tmpdir(), prefix));
+  return {
+    dir,
+    write: async (name, content) => {
+      const target = path.join(dir, name);
+      await writeFile(target, content);
+      return target;
+    },
+    cleanup: async () => {
+      await rm(dir, { recursive: true, force: true });
+    },
+  };
+}
