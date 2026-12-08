@@ -74,7 +74,7 @@ test('loader reads sources and enforces size, UTF-8 and path boundaries', async 
     await assert.rejects(api.loadSource('empty.md', config), (err) => err.code === api.ERROR_CODES.SOURCE_EMPTY);
 
     await writeFile(path.join(dir, 'bad.md'), Buffer.from([0xFF, 0xFE, 0xFD]));
-    await assert.rejects(api.loadSource('bad.md', config), (err) => err.code === api.ERROR_CODES.INVALID_DOCUMENT);
+    await assert.rejects(api.loadSource('bad.md', config), (err) => err.code === api.ERROR_CODES.INVALID_ENCODING);
 
     await assert.rejects(api.loadSource('missing.md', config), (err) => err.code === api.ERROR_CODES.SOURCE_NOT_FOUND);
   } finally {
