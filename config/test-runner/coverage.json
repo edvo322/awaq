@@ -1,0 +1,17 @@
+{
+  "testGlobs": [
+    "tests/*.test.mjs",
+    "tests/unit/*.test.mjs",
+    "tests/integration/*.test.mjs"
+  ],
+  "thresholds": {
+    "lines": 85,
+    "branches": 70,
+    "functions": 80
+  },
+  "exclude": [
+    "src/cli/index.mjs:214-217",
+    "tests/**",
+    "config/test-runner/**"
+  ]
+}
