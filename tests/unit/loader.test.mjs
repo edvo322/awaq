@@ -43,3 +43,46 @@ test('loader: sha256 and resolveSourcePath normal, boundary and error paths', as
     await fixture.cleanup();
   }
 });
+
+test('loader: loadSource normal, empty, size, directory, missing and encoding errors', async () => {
+  const fixture = await createFixtureDir('awaq-loader-read-');
+  try {
+    const config = resolveConfig({ contentDir: fixture.dir, maxContentBytes: 40 });
+    await fixture.write('ok.md', '# Title\n\n正文');
+    const loaded = await loadSource('ok.md', config);
+    assert.equal(loaded.bytes, Buffer.byteLength('# Title\n\n正文', 'utf8'));
+    assert.equal(loaded.sha256, sha256('# Title\n\n正文'));
+    assert.equal(loaded.encoding, 'utf-8');
+
+    await fixture.write('empty.md', '');
+    await assert.rejects(loadSource('empty.md', config), (err) => err.code === ERROR_CODES.SOURCE_EMPTY);
+    const emptyAllowed = await loadSource('empty.md', config, { allowEmpty: true, label: 'Optional' });
+    assert.equal(emptyAllowed.text, '');
+    assert.equal(emptyAllowed.bytes, 0);
+
+    await fixture.write('large.md', 'x'.repeat(41));
+    await assert.rejects(loadSource('large.md', config), (err) => {
+      assert.equal(err.code, ERROR_CODES.SOURCE_TOO_LARGE);
+      assert.deepEqual(err.details, [41, 40]);
+      return true;
+    });
+
+    await mkdir(path.join(fixture.dir, 'folder.md'));
+    await assert.rejects(loadSource('folder.md', config), (err) => err.code === ERROR_CODES.SOURCE_NOT_FILE);
+    await assert.rejects(loadSource('missing.md', config), (err) => err.code === ERROR_CODES.SOURCE_NOT_FOUND);
+
+    await fixture.write('invalid-utf8.md', Buffer.from([0xff, 0xfe, 0xfd]));
+    await assert.rejects(loadSource('invalid-utf8.md', config), (err) => err.code === ERROR_CODES.INVALID_ENCODING);
+
+    const schemaConfig = resolveConfig({
+      contentDir: fixture.dir,
+      contentSchema: resolveContentSchema({ allowBom: false }),
+    });
+    await fixture.write('bom.md', Buffer.from([0xef, 0xbb, 0xbf, ...Buffer.from('# Bom')]));
+    await assert.rejects(loadSource('bom.md', schemaConfig), (err) => err.code === ERROR_CODES.INVALID_ENCODING);
+    const bomAllowed = resolveConfig({ contentDir: fixture.dir, contentSchema: resolveContentSchema({ allowBom: true }) });
+    assert.equal((await loadSource('bom.md', bomAllowed)).text, '# Bom');
+  } finally {
+    await fixture.cleanup();
+  }
+});
