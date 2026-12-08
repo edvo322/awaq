@@ -8,3 +8,14 @@ const runnerDir = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(runnerDir, '..', '..');
 const settings = JSON.parse(readFileSync(path.join(runnerDir, 'coverage.json'), 'utf8'));
 
+const args = ['--test', '--experimental-test-coverage'];
+for (const [key, value] of Object.entries(settings.thresholds)) {
+  args.push(`--test-coverage-${key}=${value}`);
+}
+for (const pattern of settings.exclude ?? []) {
+  args.push(`--test-coverage-exclude=${pattern}`);
+}
+for (const glob of settings.testGlobs) {
+  args.push(glob);
+}
+
