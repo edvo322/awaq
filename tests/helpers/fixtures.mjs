@@ -28,3 +28,14 @@ export async function createFixtureDir(prefix = 'awaq-test-') {
  * @param {object} [overrides]
  * @returns {object}
  */
+export function makeLoadedDocument(text, overrides = {}) {
+  return {
+    name: 'sample.md',
+    path: '/virtual/sample.md',
+    bytes: Buffer.byteLength(text, 'utf8'),
+    sha256: 'a'.repeat(64),
+    encoding: 'utf-8',
+    text,
+    ...overrides,
+  };
+}
