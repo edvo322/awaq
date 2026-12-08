@@ -170,7 +170,7 @@ export function parseMetadata(source, options = {}) {
     });
   }
   const { frontmatter, body } = splitFrontmatter(record.text);
-  const headingMatch = HEADING_RE.exec(body);
+  const headingMatch = HEADING_RE.exec(toScanLine(body));
   const heading = headingMatch ? cleanTitle(headingMatch[1], options.maxTitleLength ?? 120) || null : null;
   return {
     title: extractTitle(body, { ...options, frontmatter }),
