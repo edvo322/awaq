@@ -21,3 +21,10 @@ export async function createFixtureDir(prefix = 'awaq-test-') {
     },
   };
 }
+
+/**
+ * Build a loaded-document shaped record for parser / normalizer / renderer unit tests.
+ * @param {string} text
+ * @param {object} [overrides]
+ * @returns {object}
+ */
