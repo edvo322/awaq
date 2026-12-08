@@ -25,7 +25,7 @@ test('public API exports stable core interfaces and defaults', () => {
   assert.equal(typeof api.normalizeDocument, 'function');
   assert.equal(typeof api.renderDocument, 'function');
   assert.equal(api.getDefaultConfig().pipeline.defaultFormat, 'text');
-  assert.deepEqual([...api.SUPPORTED_FORMATS], ['text', 'json', 'markdown']);
+  assert.deepEqual([...api.SUPPORTED_FORMATS], ['text', 'json', 'markdown', 'index', 'summary']);
   assert.equal(api.ERROR_CODES.SOURCE_TOO_LARGE, 'SOURCE_TOO_LARGE');
   assert.ok(new api.ContentError('CODE', 'msg') instanceof Error);
 });
