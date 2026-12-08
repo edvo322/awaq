@@ -35,7 +35,7 @@ test('config resolution and validation merge pipeline defaults', () => {
   assert.equal(config.projectName, 'custom');
   assert.equal(config.pipeline.defaultFormat, 'json');
   assert.equal(config.pipeline.stripHtml, true);
-  assert.equal(api.validateConfig(api.getDefaultConfig()).version, '0.2.0');
+  assert.equal(api.validateConfig(api.getDefaultConfig()).version, '0.3.0');
 
   assert.throws(() => api.validateConfig({ projectName: 'x' }), /Missing required config key/);
   assert.throws(
