@@ -86,3 +86,32 @@ test('loader: loadSource normal, empty, size, directory, missing and encoding er
     await fixture.cleanup();
   }
 });
+
+test('loader: listSources and loadSources validate directory, extension and schema', async () => {
+  const fixture = await createFixtureDir('awaq-loader-list-');
+  try {
+    const config = resolveConfig({ contentDir: fixture.dir });
+    assert.deepEqual(await listSources(config), []);
+    assert.deepEqual(await loadSources(config), []);
+
+    await fixture.write('b.md', '# B');
+    await fixture.write('a.md', '# A');
+    await fixture.write('notes.txt', 'ignored');
+    await mkdir(path.join(fixture.dir, 'sub.md'));
+    assert.deepEqual((await listSources(config)).map((item) => item.name), ['a.md', 'b.md']);
+    assert.equal((await loadSources(config)).length, 2);
+
+    await assert.rejects(listSources({}), (err) => err.code === ERROR_CODES.INVALID_OPTION);
+    await assert.rejects(listSources({ contentDir: fixture.dir }), /markdownExtension/);
+    await assert.rejects(
+      listSources({ contentDir: path.join(fixture.dir, 'missing'), markdownExtension: '.md' }),
+      (err) => err.code === ERROR_CODES.SOURCE_NOT_FOUND,
+    );
+
+    await fixture.write('bad:name.md', '# Bad');
+    const strictConfig = resolveConfig({ contentDir: fixture.dir, contentSchema: resolveContentSchema() });
+    await assert.rejects(listSources(strictConfig), (err) => err.code === ERROR_CODES.INVALID_PATH);
+  } finally {
+    await fixture.cleanup();
+  }
+});
