@@ -59,3 +59,41 @@ test('parser: extractLinks deduplicates HTTP(S), full-width and image syntax', (
   assert.deepEqual(extractLinks(null), []);
   assert.deepEqual(extractLinks('no links here'), []);
 });
+
+test('parser: parseMetadata and parseDocument normal, boundary and error paths', () => {
+  const text = '---\ntitle: Front\n---\n# Heading\n\n[site](https://example.com)\n';
+  const meta = parseMetadata(makeLoadedDocument(text));
+  assert.equal(meta.title, 'Front');
+  assert.equal(meta.heading, 'Heading');
+  assert.equal(meta.lineCount, 3);
+  assert.equal(meta.charCount, '# Heading\n\n[site](https://example.com)\n'.length);
+  assert.deepEqual(meta.links, ['https://example.com']);
+
+  const doc = parseDocument(makeLoadedDocument(text));
+  assert.equal(doc.name, 'sample.md');
+  assert.equal(doc.sha256, 'a'.repeat(64));
+  assert.equal(doc.bytes, Buffer.byteLength(text));
+  assert.ok(doc.body.startsWith('# Heading'));
+  assert.equal(parseDocument(text).name, 'untitled.md');
+
+  assert.throws(() => parseDocument({ text: 123 }), (err) => err.code === ERROR_CODES.INVALID_DOCUMENT);
+  assert.throws(() => parseMetadata(false), /string or a loaded document/);
+
+  const schema = resolveContentSchema();
+  const invalid = '---\ntitle: Bad\ndate: 2026-02-30\n---\n# Heading\n';
+  assert.throws(
+    () => parseDocument(makeLoadedDocument(invalid), { schema }),
+    (err) => err.code === ERROR_CODES.INVALID_DATE_FORMAT,
+  );
+  const validDoc = parseDocument(makeLoadedDocument('---\ntitle: Ok\ndate: 2026-12-12\n---\n# Heading\n'), { schema });
+  assert.equal(validDoc.metadata.title, 'Ok');
+  const offsetDoc = parseDocument(
+    makeLoadedDocument('---\ntitle: Ok\ndate: 2026-12-12\n---\n# Heading\n'),
+    { schema, lineOffset: 5 },
+  );
+  assert.equal(offsetDoc.metadata.title, 'Ok');
+  assert.throws(
+    () => parseDocument('# No frontmatter', { schema }),
+    (err) => err.code === ERROR_CODES.MISSING_REQUIRED_FIELD && err.line === 1,
+  );
+});
