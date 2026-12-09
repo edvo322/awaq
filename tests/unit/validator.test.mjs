@@ -105,3 +105,21 @@ test('validator: validateFrontmatter catches structure, field, date and boundary
     (err) => err.code === ERROR_CODES.INVALID_FIELD,
   );
 });
+
+test('validator: validateHeadings respects fences, levels, H1 rules and length limits', () => {
+  const result = validateHeadings('# Title\n\n```md\n###### ignored\n```\n\n## Section\n', schema);
+  assert.deepEqual(result.headings.map((h) => h.level), [1, 2]);
+  assert.equal(result.headings[1].line, 6);
+
+  assert.throws(() => validateHeadings('## Only H2\n', schema), (err) => err.code === ERROR_CODES.INVALID_CONTENT_STRUCTURE);
+  assert.throws(() => validateHeadings('# One\n# Two\n', schema), /exactly one level-1 heading/);
+  assert.throws(() => validateHeadings('###### Deep\n', schema), (err) => err.code === ERROR_CODES.INVALID_HEADING_LEVEL);
+  assert.throws(
+    () => validateHeadings(`# ${'x'.repeat(121)}\n`, schema),
+    (err) => err.code === ERROR_CODES.INVALID_CONTENT_STRUCTURE,
+  );
+  assert.throws(
+    () => validateHeadings('# Title\n', { ...schema, structure: { ...schema.structure, minHeadingLevel: 2, maxHeadingLevel: 3 } }),
+    (err) => err.code === ERROR_CODES.INVALID_HEADING_LEVEL,
+  );
+});
