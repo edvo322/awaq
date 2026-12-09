@@ -66,3 +66,42 @@ test('validator: validateSourcePath and validateEncoding reject unsafe input', (
   assert.throws(() => validateEncoding(Buffer.from([0xfe, 0xff, 0x61])), /UTF-16BE/);
   assert.throws(() => validateEncoding(Buffer.from([0xff, 0xfe, 0xfd])), /not valid UTF-8/);
 });
+
+test('validator: validateFrontmatter catches structure, field, date and boundary errors', () => {
+  const valid = validateFrontmatter('---\ntitle: Hello\ndate: "2026-12-12"\n---\n# Body\n', schema);
+  assert.deepEqual(valid.frontmatter, { title: 'Hello', date: '2026-12-12' });
+  assert.equal(valid.body, '# Body\n');
+  assert.equal(valid.bodyStartLine, 4);
+
+  const optional = validateFrontmatter('no frontmatter', { ...schema, structure: { ...schema.structure, requireFrontmatter: false } });
+  assert.deepEqual(optional.frontmatter, {});
+  assert.equal(optional.bodyStartLine, 1);
+
+  const cases = [
+    ['---\ntitle: A\ndate: 2026-12-12\n', ERROR_CODES.INVALID_FRONTMATTER, /Unclosed/],
+    ['---\nnot a field\n---\n', ERROR_CODES.INVALID_FRONTMATTER, /Malformed/],
+    ['---\n1bad: value\n---\n', ERROR_CODES.INVALID_FRONTMATTER, /Invalid frontmatter key/],
+    ['---\ntitle: A\ntitle: B\ndate: 2026-12-12\n---\n', ERROR_CODES.INVALID_FRONTMATTER, /Duplicate/],
+    ['---\ntitle: A\ndate: 2026-12-12\nunknown: x\n---\n', ERROR_CODES.INVALID_FIELD, /Unknown/],
+    ['---\ntitle: A\n---\n', ERROR_CODES.MISSING_REQUIRED_FIELD, /Missing required frontmatter field: date/],
+    ['---\ntitle:\ndate: 2026-12-12\n---\n', ERROR_CODES.INVALID_FIELD, /empty/],
+    ['---\ntitle: A\ndate: 2026-13-01\n---\n', ERROR_CODES.INVALID_DATE_FORMAT, /format/],
+    ['---\ntitle: A\ndate: 2026-02-30\n---\n', ERROR_CODES.INVALID_DATE_FORMAT, /real calendar date/],
+  ];
+  for (const [text, code, pattern] of cases) {
+    assert.throws(() => validateFrontmatter(text, schema, { file: 'doc.md', lineOffset: 3 }), (err) => {
+      assert.equal(err.code, code, text);
+      assert.match(err.message, pattern);
+      assert.ok(err.line >= 3);
+      return true;
+    }, text);
+  }
+  assert.throws(
+    () => validateFrontmatter('---\ntitle: A\ndate: 2026-12-12\n---\n', { ...schema, frontmatter: { ...schema.frontmatter, maxFields: 1 } }),
+    (err) => err.code === ERROR_CODES.INVALID_FRONTMATTER,
+  );
+  assert.throws(
+    () => validateFrontmatter(`---\ntitle: ${'x'.repeat(121)}\ndate: 2026-12-12\n---\n`, schema),
+    (err) => err.code === ERROR_CODES.INVALID_FIELD,
+  );
+});
