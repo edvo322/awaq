@@ -16,3 +16,53 @@ import {
 } from '../../src/core/validator/index.mjs';
 
 const schema = resolveContentSchema();
+
+test('validator: lineAtOffset, validationError and validateFileName normal/boundary/error', () => {
+  assert.equal(lineAtOffset('a\nb\nc', 0), 1);
+  assert.equal(lineAtOffset('a\nb\nc', 2), 2);
+  assert.equal(lineAtOffset('a\nb\nc', 99), 3);
+  const located = validationError(ERROR_CODES.INVALID_FIELD, 'bad', { file: 'a.md', line: 2, field: 'title' });
+  assert.match(located.message, /a\.md:2: bad/);
+  assert.equal(located.field, 'title');
+
+  assert.equal(validateFileName('2026-12-12.md'), '2026-12-12.md');
+  assert.equal(validateFileName('valid name.md', schema), 'valid name.md');
+  const cases = [
+    ['', ERROR_CODES.INVALID_FILENAME],
+    [null, ERROR_CODES.INVALID_FILENAME],
+    ['../escape.md', ERROR_CODES.INVALID_FILENAME],
+    ['a\\b.md', ERROR_CODES.INVALID_FILENAME],
+    ['.', ERROR_CODES.INVALID_FILENAME],
+    ['..', ERROR_CODES.INVALID_FILENAME],
+    ['note.txt', ERROR_CODES.INVALID_FILENAME],
+    ['   .md', ERROR_CODES.INVALID_FILENAME],
+    ['a:b.md', ERROR_CODES.INVALID_FILENAME],
+    ['a<b.md', ERROR_CODES.INVALID_FILENAME],
+    ['CON.md', ERROR_CODES.INVALID_FILENAME],
+    ['trailing .md', ERROR_CODES.INVALID_FILENAME],
+    [`${'x'.repeat(121)}.md`, ERROR_CODES.INVALID_FILENAME],
+  ];
+  for (const [name, code] of cases) {
+    assert.throws(() => validateFileName(name, schema), (err) => err.code === code, String(name));
+  }
+  const ascii = resolveContentSchema({ fileName: { allowSpaces: false, allowUnicode: false } });
+  assert.throws(() => validateFileName('中文.md', ascii), /ASCII only/);
+  assert.throws(() => validateFileName('has space.md', ascii), /must not contain spaces/);
+});
+
+test('validator: validateSourcePath and validateEncoding reject unsafe input', () => {
+  assert.equal(validateSourcePath('docs/content/a.md', schema), 'docs/content/a.md');
+  assert.equal(validateSourcePath('C:\\content\\a.md', schema), 'C:\\content\\a.md');
+  for (const raw of ['', '  ', null, 'a|b.md', 'a?b.md', '../secret.md', 'node_modules/a.md']) {
+    assert.throws(() => validateSourcePath(raw, schema), (err) => err.code === ERROR_CODES.INVALID_PATH, String(raw));
+  }
+
+  assert.equal(validateEncoding(Buffer.from('hello'), { allowBom: true }), 'hello');
+  assert.equal(validateEncoding(Buffer.from([0xef, 0xbb, 0xbf, 0x61]), { allowBom: true }), 'a');
+  assert.throws(() => validateEncoding('not a buffer'), (err) => err.code === ERROR_CODES.INVALID_ENCODING);
+  assert.throws(() => validateEncoding(Buffer.from('a'), { encoding: 'latin1' }), /Unsupported encoding/);
+  assert.throws(() => validateEncoding(Buffer.from([0xef, 0xbb, 0xbf, 0x61])), /BOM is not allowed/);
+  assert.throws(() => validateEncoding(Buffer.from([0xff, 0xfe, 0x61])), /UTF-16LE/);
+  assert.throws(() => validateEncoding(Buffer.from([0xfe, 0xff, 0x61])), /UTF-16BE/);
+  assert.throws(() => validateEncoding(Buffer.from([0xff, 0xfe, 0xfd])), /not valid UTF-8/);
+});
